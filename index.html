@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>곤충 숫자 소리판</title>
+<meta name="claude:search" content="Korean and English talking picture board for young children. Tap a number from 1 to 1000, play each hundred aloud in order, or tap one of 165 drawn insects, arthropods and small animals, sorted by group, and the page reads its name aloud in Korean, English or both. A Hangul section teaches consonants and vowels and combines them into syllables and names of up to five letters, which can be kept as buttons and traced with a finger; a place-value builder makes numbers up to 9999 from thousands, hundreds, tens and ones blocks. A card view shows one big Hangul flashcard at a time to flip and swipe. It opens on a start screen with three big doors: numbers, insects and Hangul. Leaf-green stage on top with big colourful tiles below. Also known as a sound board, talking flashcards, 사운드북 or 낱말카드.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="소리판">
+<meta name="theme-color" content="#1f7f43">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f3b8,#12261a);--ink:light-dark(#17321f,#eef7dc);--card:light-dark(#fff,#e9f2d6);--stage:light-dark(#1f7f43,#0c4a27);--red:#d9301f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid #ffcf24;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--stage);color:#fff;padding:12px max(16px,calc(50vw - 420px)) 14px;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{white-space:nowrap;font-size:clamp(16px,4.9vw,20px);font-weight:400;margin:0;line-height:1.1}
+.seg{display:flex;background:#0004;border-radius:99px;padding:3px}
+.seg button{background:none;color:#fff;min-height:44px;padding:0 11px;border-radius:99px;white-space:nowrap}
+.seg [aria-pressed=true]{background:#fff;color:#14532b}
+.show{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+#pic{height:clamp(120px,23vh,210px);background:#b9e07c;border-radius:26px;display:grid;place-items:center;color:var(--red);font-size:clamp(72px,14vh,130px);line-height:1;padding:0;width:100%}
+#pic svg{height:92%;max-width:96%}
+#pic.pop>*{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.18) rotate(-4deg)}}
+.say{display:grid;gap:8px}
+.say button{background:#fff;color:#14532b;border-radius:18px;min-height:56px;padding:7px 14px;text-align:left;line-height:1.15;font-size:clamp(20px,5.6vw,32px);overflow-wrap:break-word;word-break:keep-all}
+.say small{display:block;font-size:14px;color:#3f6b4c}
+.say .on{background:#ffd83d}
+#msg{margin:10px 0 0;background:#fff3c4;color:#4a3200;border-radius:12px;padding:9px 12px;font-size:15px}
+</style>
+<header>
+  <div class="top"><button id="back"><i></i>처음으로</button><h1 id="room"></h1><span class="tr"><button id="open">카드</button><button id="gear">설정</button></span>
+    
+  </div>
+  <div class="show">
+    <button id="pic" aria-label="다시 듣기"></button>
+    <div class="say">
+      <button id="ko"><small>한글로 듣기</small><span></span></button>
+      <button id="en" lang="en"><small lang="ko">영어로 듣기</small><span></span></button>
+      <div id="hint" hidden></div>
+    </div>
+  </div>
+  <p id="msg" role="status" hidden></p>
+</header>
+<style>
+#tabs{flex:none;margin:0;padding:12px max(16px,calc(50vw - 420px)) 0}
+#tabs button{white-space:nowrap;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px}#tabs svg{width:36px}#tabs b{font-weight:400;color:#fff;background:#d9301f;border-radius:9px;padding:1px 6px;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
+.chips button{flex:none;background:light-dark(#cbe38a,#2a4a35);border-radius:14px;min-height:44px;padding:0 13px;font-size:16px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{flex:1;overflow-y:auto;padding:12px max(16px,calc(50vw - 420px)) 32px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar button{background:light-dark(#cbe38a,#2a4a35);border-radius:99px;min-height:48px;padding:0 18px}
+.bar [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tabs button{flex:1;font-size:21px}
+#kind button,#slow,#twice{font-size:16px;min-height:44px;padding:0 14px}
+#grid{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#grid.bugs{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+#grid button{background:var(--card);color:#17321f;border-radius:18px;padding:0;transition:transform .12s}
+#grid button:active{transform:scale(.92)}
+#grid .n{color:#fff;font-size:clamp(26px,8vw,42px);aspect-ratio:1/.92;max-height:96px;width:100%}
+#grid .b{padding:8px 4px 10px;font-size:17px;word-break:keep-all}
+#grid .b svg{display:block;width:88%;margin:auto}
+#grid .cur{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
+</style>
+<div class="bar" id="sub"></div>
+<style>
+#play{flex:none;display:flex;gap:8px;padding:10px max(16px,calc(50vw - 420px)) 8px}
+#play button{min-height:50px;border-radius:16px;background:light-dark(#cbe38a,#2a4a35);padding:0 12px;font-size:16px;line-height:1.15;word-break:keep-all}
+#go{flex:1;display:flex;align-items:center;justify-content:center;gap:9px}
+#play #go{background:var(--red);color:#fff;font-size:18px}
+#go i{flex:none;width:0;height:0;border:9px solid transparent;border-left:14px solid #fff;border-right:0}
+#go.on i{width:14px;height:14px;border:0;background:#fff;border-radius:2px}
+#play #cont[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div id="play"><button id="go"><i></i><span></span></button><button id="first">처음부터</button></div>
+<main>
+  <div class="chips" id="cat" aria-label="곤충 종류"></div>
+  <div class="chips" id="let" aria-label="자음"></div>
+  <div class="chips" id="range" aria-label="숫자 범위"></div>
+  <style>
+  #sub button{flex:1;font-size:17px;padding:0 8px;border-radius:14px;white-space:nowrap}
+  #hint{font-size:19px;line-height:1.4;padding:2px 4px;word-break:keep-all}#hint b{font-weight:400;font-size:27px}
+  .c1{color:#ffb3a8}.c2{color:#ffe27a}.c3{color:#a8e0ff}
+  #lab .keys.row{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}#lab .keys.row button{flex:none;width:50px}
+  .slots{display:flex;justify-content:center;gap:8px;margin-bottom:9px}
+  .slots button{flex:1;max-width:96px;height:74px;border-radius:18px;padding:0;background:var(--card);color:#17321f;font-size:clamp(34px,11vw,48px);line-height:1}
+  .slots [aria-pressed=true]{background:#ffd83d;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink)}
+  .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.acts.two{grid-template-columns:1fr 1fr}.two button{font-size:18px!important;min-height:50px!important}
+  .names{display:flex;flex-wrap:wrap;gap:8px}.names button{min-height:46px;border-radius:14px;padding:0 16px;background:var(--card);color:#17321f;font-size:20px}.names [aria-pressed=true]{background:#ffd83d}
+  .acts button,.nm button{min-height:46px;border-radius:14px;background:light-dark(#cbe38a,#2a4a35);font-size:16px;padding:0 8px}
+  .two button:first-child,.nm button{background:var(--red);color:#fff}.two button:last-child{background:#2360c4;color:#fff}.acts button:disabled{opacity:.45}
+  .nm{display:flex;gap:8px}.nm input{flex:1;font:inherit;font-size:20px;min-height:48px;border:2px solid #1f7f43;border-radius:14px;padding:0 14px;background:#fff;color:#17321f}.nm button{padding:0 18px}
+  #lab h2{font-size:16px;font-weight:400;margin:10px 0 5px}
+  #lab .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px}
+  #lab .keys button{min-height:50px;border-radius:13px;background:var(--card);color:#17321f;font-size:24px;padding:0}
+  #lab .kc [aria-pressed=true]{background:#d9301f;color:#fff}#lab .kv [aria-pressed=true]{background:#8a6a00;color:#fff}#lab .kf [aria-pressed=true]{background:#2360c4;color:#fff}
+  .places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .places>div{border-radius:18px;padding:6px;text-align:center;color:#fff;font-size:17px;display:grid;gap:4px}
+  .places b{font-weight:400;font-size:44px;line-height:1.1;background:#fff;color:#17321f;border-radius:12px;padding:4px 0}
+  .places button{min-height:46px;border-radius:12px;background:#ffffff38;color:#fff;font-size:26px;line-height:1;padding:0}
+  .p3{background:#6a48c0}.p2{background:#0b7391}.p1{background:#c4550a}.p0{background:#c22a5e}
+  #lab .part{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;min-height:58px;border-radius:14px;background:var(--card);color:#17321f;padding:8px 12px;text-align:left}
+  .part>span:first-child{flex:none;width:104px;line-height:1.15;font-size:23px}.part small{display:block;font-size:15px;color:#3f6b4c}
+  .bk{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .bk i{display:block;border-radius:2px}
+  .bk .q0{width:12px;height:12px;background:#c22a5e}.bk .q1{width:8px;height:40px;background:repeating-linear-gradient(#c4550a 0 3px,#fff 3px 4px)}
+  .bk .q2{width:40px;height:40px;background:repeating-linear-gradient(#0000 0 3px,#fff 3px 4px),repeating-linear-gradient(90deg,#0b7391 0 3px,#fff 3px 4px)}
+  .bk .q3{width:38px;height:38px;margin:7px 7px 0 0;background:repeating-linear-gradient(#0000 0 3px,#fff 3px 4px),repeating-linear-gradient(90deg,#6a48c0 0 3px,#fff 3px 4px);box-shadow:2px -2px #8a6cd6,4px -4px #8a6cd6,6px -6px #8a6cd6}
+  #lab .tip{margin:12px 2px 0;font-size:16px}
+  #pic .vs{position:absolute;right:4px;bottom:2px;width:40%}#pic .vs svg{width:100%;height:auto;max-width:none;display:block}
+  #grid .v{padding:6px 2px 9px;font-size:16px;line-height:1.2}#grid .v b{display:block;font-weight:400;font-size:42px;line-height:1.1;color:#8a6a00}
+  </style>
+  <div id="lab"></div>
+  <div id="grid"></div>
+</main>
+<style>
+#tabs{flex-wrap:nowrap}
+#tabs button{flex-direction:column;gap:3px;font-size:17px;border-radius:18px;padding:7px 2px;line-height:1.1}
+#tabs svg{width:28px;margin:-2px 0}#tabs .jb{background:#2360c4}
+#grid .b{position:relative}
+.bd{position:absolute;left:6px;top:6px;background:#d9301f;color:#fff;border-radius:10px;min-width:34px;padding:2px 5px;font-size:25px;line-height:1.15;text-align:center;z-index:1}
+#grid .bd+svg{width:76%;margin:14px 2px 0 auto}
+#pic{position:relative}#cp{position:relative}
+#cp .bd{font-size:min(17vw,11vh,84px);padding:4px 12px;border-radius:18px;left:10px;top:10px}
+#cw em{font-style:normal;color:#d9301f}
+#cb .bl{display:block;font-size:min(44vw,24vh,220px);line-height:1.05;color:#d9301f}#cb .bn{display:block;font-size:24px;color:#3f6b4c;margin-bottom:1vh}
+#ce.ws{font-size:19px;line-height:1.45}
+</style>
+<style>
+.ic{font-style:normal;background:#fff;color:#d9301f;border-radius:6px;padding:3px 6px;font-size:17px;line-height:1.1;box-shadow:3px 3px 0 #f2b632}
+#cards{position:fixed;inset:0;z-index:5;background:var(--stage);color:#fff;display:flex;flex-direction:column;gap:12px;padding:12px max(16px,calc(50vw - 260px)) 16px}
+.ctop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#cards button{border-radius:16px;min-height:48px;padding:0 14px;background:#0004;color:#fff;white-space:nowrap}
+#cards button[aria-pressed=true]{background:#ffd83d;color:#17321f}
+#cards #flip{flex:1;min-height:0;padding:0;background:none;perspective:1200px;touch-action:pan-y;width:100%;white-space:normal}
+.in{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.back .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:#fffdf3;color:#17321f;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;line-height:1.12;word-break:keep-all;overflow:hidden}
+.face+.face{transform:rotateY(180deg)}
+#cp{flex:1;min-height:0;width:100%;display:grid;place-items:center;border-radius:18px;background:#d3ec9f;font-size:min(38vw,24vh,210px);line-height:1}
+#cp svg{width:100%;height:100%;max-height:min(46vh,420px)}
+#cw{min-height:1.15em}
+#cw.hide{visibility:hidden}
+#ce{font-size:26px;color:#3f6b4c}
+.cnav{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px}
+#cards .cnav button{min-height:60px;font-size:20px}
+#cards #csay{background:#fff;color:#14532b}
+#cmsg{margin:0;background:#fff3c4;color:#4a3200;border-radius:12px;padding:9px 12px;font-size:15px}
+</style>
+<style>
+.top button{background:#0004;color:#fff;border-radius:14px;min-height:44px;padding:0 13px;font-size:16px;white-space:nowrap}
+.tr{display:flex;gap:6px;flex:none}
+#back{display:flex;align-items:center;gap:7px}#back i{width:9px;height:9px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(45deg)}
+#sub{flex:none;margin:0;padding:12px max(16px,calc(50vw - 420px)) 0}
+#home{position:fixed;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:18px max(16px,calc(50vw - 300px)) 20px}
+#home h1{font-size:clamp(28px,8.4vw,42px);text-align:center;color:var(--ink);padding:4px 0 2px}
+#tabs{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;padding:0;margin:0}
+#tabs button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:8px;border-radius:30px;padding:10px 14px 10px 24px;color:#fff;text-align:left;font-size:clamp(34px,11vw,56px);line-height:1.1;overflow:hidden;transition:transform .12s;white-space:normal}
+#tabs button:active{transform:scale(.97)}
+#tabs small{display:block;font-size:16px;line-height:1.3;margin-top:7px;word-break:keep-all}
+#tabs .a{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;font-size:clamp(50px,17vw,96px);line-height:1}
+#tabs .a svg{height:min(100%,19vh);width:auto;max-width:62%;margin:0}#tabs .a svg+svg{height:min(66%,12vh);align-self:flex-end;margin-left:-8%}
+.h1{background:#d9301f}.h2{background:#1f7f43}.h3{background:#2360c4}.y{color:#ffd83d}
+#set{position:fixed;inset:0;z-index:6;background:#0009;display:flex;flex-direction:column;justify-content:flex-end}
+#set>div{background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:18px max(16px,calc(50vw - 260px)) 24px;display:grid;gap:12px;max-height:92%;overflow-y:auto}
+#set h2{font-size:22px;font-weight:400;margin:0}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;font-size:17px}
+#set .seg button{color:#fff;font-size:16px}#set .seg{background:#1f7f43}#set .seg [aria-pressed=true]{color:#14532b}
+#set .tg{width:100%;background:none;padding:0;text-align:left}
+.tg small{font-size:14px;display:block;opacity:.8}
+.tg::after{content:"꺼짐";flex:none;background:light-dark(#cbe38a,#2a4a35);border-radius:99px;padding:9px 18px;font-size:16px}
+.tg[aria-pressed=true]::after{content:"켜짐";background:#1f7f43;color:#fff}
+#ok{background:var(--red);color:#fff;border-radius:18px;min-height:54px;font-size:19px}
+</style>
+<section id="home" aria-label="첫 화면">
+  <h1>곤충 숫자 소리판</h1>
+  <div id="tabs">
+    <button data-v="num" class="h1"><span>숫자<small>1부터 1000까지, 큰 수 만들기</small></span><span class="a" aria-hidden="true">1<span class="y">2</span>3</span></button>
+    <button data-v="bug" class="h2"><span>곤충<small>나비, 딱정벌레, 거미까지</small></span><span class="a" id="tb"></span></button>
+    <button data-v="han" class="h3"><span>한글<small>자음, 모음, 글자 만들기</small></span><span class="a" aria-hidden="true">가<span class="y">나</span></span></button>
+  </div>
+</section>
+<section id="set" role="dialog" aria-label="설정" hidden><div>
+  <h2>설정</h2>
+  <div class="rw"><span>읽어줄 말</span><div class="seg" id="mode" aria-label="읽어줄 말"><button data-v="ko">한글</button><button data-v="en">영어</button><button data-v="both">둘 다</button></div></div>
+  <div class="rw" id="krow"><span>숫자 세기</span><div class="seg" id="kind"><button data-v="sino">일 이 삼</button><button data-v="nat">하나 둘 셋</button></div></div>
+  <button class="rw tg" id="cont"><span>천까지 쭉 읽기<small>100개가 끝나도 다음으로 이어서 읽어요</small></span></button>
+  <button class="rw tg" id="slow"><span>천천히 읽기</span></button>
+  <button class="rw tg" id="twice"><span>한 글자는 두 번 읽기<small>짧은 소리가 잘릴 때 켜 두세요</small></span></button>
+  <button id="ok">다 됐어요</button>
+</div></section>
+<style>
+#trace{position:fixed;inset:0;z-index:5;background:#2360c4;color:#fff;display:flex;flex-direction:column;gap:12px;padding:12px max(16px,calc(50vw - 260px)) 16px}
+#trace button{border-radius:16px;min-height:52px;padding:0 14px;background:#0004;color:#fff;font-size:18px}
+#tw{font-size:30px;letter-spacing:.08em}#tw b{font-weight:400;color:#ffd83d}
+#pad{position:relative;flex:1;min-height:0;background:#fffdf3;border-radius:28px;display:grid;place-items:center;overflow:hidden;container-type:size}
+#pad::before,#pad::after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#c9d6ea 0 8px,#0000 8px 16px);left:0;right:0;top:50%;height:2px}
+#pad::after{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto;background:repeating-linear-gradient(#c9d6ea 0 8px,#0000 8px 16px)}
+#tg{position:relative;z-index:1;color:#d5d9e2;font-size:min(88cqw,80cqh);line-height:1;-webkit-user-select:none;user-select:none}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:crosshair}
+#trace #tclr{background:#fff;color:#1b3f7d}
+</style>
+<section id="trace" role="dialog" aria-label="따라 쓰기" hidden>
+  <div class="ctop"><button id="tx">닫기</button><span id="tw"></span><button id="tsay">듣기</button></div>
+  <div id="pad"><span id="tg"></span><canvas id="ink" aria-label="손가락으로 쓰는 곳"></canvas></div>
+  <div class="ctop"><button id="tguide" aria-pressed="true">흐린 글자 끄기</button></div>
+  <div class="cnav"><button id="tprev">이전</button><button id="tclr">지우기</button><button id="tnext">다음</button></div>
+</section>
+<section id="cards" role="dialog" aria-label="한글카드" hidden>
+  <div class="ctop"><button id="cx">닫기</button><span id="ct"></span></div>
+  <button id="flip" aria-label="카드 뒤집기"><span class="in"><span class="face"><span id="cp"></span><span id="cw"></span></span><span class="face"><span id="cb"></span><span id="ce" lang="en"></span></span></span></button>
+  <p id="cmsg" hidden></p>
+  <div class="ctop"><button id="chide" aria-pressed="false">글자 가리기</button><button id="cmix" aria-pressed="false">순서 섞기</button></div>
+  <div class="cnav"><button id="cprev">이전</button><button id="csay">듣기</button><button id="cnext">다음</button></div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---------- 곤충 그림 (120x120) ----------
+const M=s=>s+`<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
+const L=(d,c='#2b2320',w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const P=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const E=(x,y,a,b,c,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"${r?` transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const eye=(x,y,r=5)=>E(x,y,r,r,'#fff')+E(x+.8,y+.8,r*.55,r*.55,'#1c1614');
+const legs=(c='#2b2320',w=4)=>M(L('M46 52L28 44L20 34',c,w)+L('M44 66L22 66L12 74',c,w)+L('M46 82L28 92L24 106',c,w));
+const art={
+butterfly:M(P('M58 56C44 14 8 10 8 36C8 56 34 66 58 62Z','#f58a1f')+P('M58 62C30 62 14 76 22 94C32 112 54 96 58 70Z','#ffc02e')+E(26,34,8,8,'#fff0b8')+E(42,46,5,5,'#fff0b8')+E(34,84,7,7,'#e2521b')+L('M58 34C54 22 48 16 42 14','#3a2519',3))+E(60,64,5,27,'#3a2519')+E(60,36,8,8,'#3a2519')+eye(56.5,35,2.6)+eye(63.5,35,2.6),
+bee:M(E(34,46,25,13,'#d5effa',28)+L('M46 45L22 36','#9fcbdc',1.6)+L('M54 24C50 14 46 12 42 12','#2b2320',3))+`<clipPath id="bc"><ellipse cx="60" cy="74" rx="23" ry="32"/></clipPath><g clip-path="url(#bc)">${E(60,74,23,32,'#ffc61a')}<path d="M30 58h60v9H30zM30 76h60v9H30zM30 94h60v8H30z" fill="#2b2320"/></g>`+P('M56 104L64 104L60 114Z','#2b2320')+E(60,46,17,12,'#e79c12')+E(60,30,14,12,'#2b2320')+eye(54,29,4.5)+eye(66,29,4.5),
+ladybug:legs()+M(L('M54 22C52 12 46 10 42 10','#2b2320',3))+E(60,32,19,15,'#2b2320')+E(60,68,37,38,'#e0301e')+P('M60 30A37 38 0 0 1 60 106A54 60 0 0 0 60 30','#bd2013')+L('M60 32V105','#2b2320',3)+M(E(42,52,7,7,'#2b2320')+E(36,74,7,7,'#2b2320')+E(48,90,6,6,'#2b2320'))+E(60,37,8,6,'#2b2320')+eye(51,27,5)+eye(69,27,5),
+ant:M(L('M54 52L32 40L24 26','#5b2413')+L('M54 57L28 58L16 68','#5b2413')+L('M54 62L34 80L28 100','#5b2413')+L('M54 22L44 12L34 14','#5b2413',3))+E(60,30,15,14,'#8a3a1e')+E(60,55,9,13,'#74301a')+E(60,70,5,5,'#5b2413')+E(60,91,17,21,'#8a3a1e')+E(54,85,5,9,'#ad5733')+eye(53,28,4)+eye(67,28,4),
+dragonfly:M(E(31,42,29,7,'#a9e1ee',10)+E(32,58,27,7,'#c9eff6',-10)+L('M56 44L8 38','#5ea9bb',1.4)+L('M56 54L10 62','#5ea9bb',1.4))+E(60,82,5,33,'#d63d2a')+L('M56 70h8M56 80h8M56 90h8M56 100h8','#8f2114',2)+E(60,46,9,15,'#b52c1c')+E(52,27,9,9,'#1d6f6a')+E(68,27,9,9,'#1d6f6a')+E(49,24,3,3,'#d8fff8')+E(65,24,3,3,'#d8fff8'),
+cicada:legs('#33402a')+E(60,68,18,34,'#4d5f33')+L('M46 78h28M48 88h24M52 97h16','#2e3b1d',2.5)+M(P('M50 44C28 58 22 88 30 112C44 104 56 82 58 52Z','#dcefd9')+L('M50 48C36 68 32 90 31 108M50 62C46 78 40 92 34 102M37 72L46 78','#6f8a5c',1.8))+E(60,42,23,14,'#3f5029')+P('M46 40Q60 52 74 40L70 48H50Z','#8fae4d')+E(60,28,20,10,'#5b7138')+eye(41,27,6)+eye(79,27,6),
+grasshopper:L('M34 72L28 90L20 96','#3f7f22')+L('M46 76L46 92L38 100','#3f7f22')+L('M24 42C20 26 12 18 6 16M28 40C28 24 24 14 18 8','#3f7f22',2.5)+P('M30 52C54 44 92 56 114 74C92 86 50 88 32 76Z','#86c440')+P('M44 50C70 44 98 58 116 72C92 72 60 70 44 62Z','#5a9f2c')+E(28,56,14,17,'#9ad455',10)+E(42,62,11,16,'#6fb035')+P('M56 76C62 60 78 42 88 26L94 30C90 48 78 70 64 82Z','#4b8f22')+L('M91 28L98 94L110 100','#3f7f22',5)+eye(24,50,5.5)+L('M18 66Q23 69 27 66','#3f7f22',2),
+mantis:L('M62 74L46 90L42 110M74 82L70 98L76 112M84 88L94 98L104 110','#4b8f22')+P('M56 62C76 62 100 82 110 106C88 104 64 92 54 74Z','#7cc142')+P('M62 62C84 66 102 84 114 108C92 98 72 84 62 62Z','#58a02e')+L('M58 70L42 34','#8fd050',11)+L('M48 50L28 60L14 38L20 58','#4b8f22',6)+L('M52 56L36 72L20 60','#6bb038',6)+L('M36 18C34 8 26 4 20 4M44 16C46 8 52 4 58 4','#4b8f22',2.5)+P('M22 18Q40 12 58 18Q52 34 40 42Q28 34 22 18Z','#9fdc5e')+eye(27,20,6)+eye(53,20,6),
+rhino:legs('#3a1a0d',5)+E(60,76,30,34,'#6d3014')+P('M60 42A30 34 0 0 1 60 110A44 50 0 0 0 60 42','#4c1f0c')+E(48,66,6,14,'#a35a30',14)+L('M60 46V109','#3a1a0d',2.5)+E(60,48,25,14,'#57250f')+E(60,34,13,10,'#3a1a0d')+L('M60 32V12','#3a1a0d',7)+L('M60 14L48 4M60 14L72 4','#3a1a0d',5)+eye(50,33,4)+eye(70,33,4),
+stag:legs('#1f1a1c',5)+E(60,80,24,32,'#43333a')+P('M60 48A24 32 0 0 1 60 112A38 46 0 0 0 60 48','#2c2126')+E(51,72,4,13,'#7d6670',10)+L('M60 50V111','#1f1a1c',2.5)+E(60,52,23,11,'#33272c')+E(60,38,20,11,'#1f1a1c')+M(L('M50 32C30 26 34 8 50 4','#1f1a1c',6.5)+L('M38 18L48 19','#1f1a1c',4.5))+eye(45,37,4)+eye(75,37,4),
+firefly:E(60,90,34,28,'#fff26b')+E(60,90,25,21,'#fffbc0')+legs()+M(L('M54 24C50 12 44 10 38 10','#2b2320',3))+E(60,70,17,34,'#e6d400')+P('M58 42C38 48 36 72 42 88L58 80Z','#2f2b33')+P('M62 42C82 48 84 72 78 88L62 80Z','#3f3a45')+E(60,40,18,11,'#e8604a')+E(60,28,12,9,'#2b2320')+eye(54,26,4)+eye(66,26,4),
+caterpillar:L('M34 84v12M52 88v12M70 86v12M88 88v12','#3f7f22',5)+E(100,74,14,15,'#5fa82e')+E(84,70,16,17,'#8ccf3f')+E(67,74,16,17,'#5fa82e')+E(50,70,16,17,'#8ccf3f')+L('M22 40L16 24M38 38L42 22','#3f7f22',3)+E(16,22,4,4,'#e0301e')+E(43,20,4,4,'#e0301e')+E(31,58,22,22,'#a5df57')+eye(23,54,6)+eye(39,54,6)+L('M24 67Q31 73 38 67','#3f7f22',3)+E(17,64,4,3,'#f6a08c')+E(45,64,4,3,'#f6a08c')};
+// 추가 곤충
+Object.assign(art,{
+swallowtail:M(P('M58 56C46 22 24 6 4 12C6 36 26 60 58 62Z','#1f1b1e')+P('M52 50C42 30 28 18 13 18C18 36 32 50 52 54Z','#ffe06a')+L('M24 18L34 46M36 26L44 50','#1f1b1e',3)+P('M58 60C34 60 20 72 24 90L28 94L26 114L34 112L36 96C50 92 58 80 60 68Z','#1f1b1e')+P('M55 63C40 63 28 72 31 84C42 86 52 78 55 68Z','#ffe06a')+E(34,90,4,3,'#3f7fe0')+E(44,86,4,3,'#3f7fe0')+E(51,80,3,3,'#e2401b')+L('M58 34C54 20 48 14 42 12','#1f1b1e',3))+E(60,62,5,26,'#1f1b1e')+E(60,36,7,7,'#1f1b1e')+eye(56.5,35,2.6)+eye(63.5,35,2.6),
+moth:M(P('M58 48C36 26 14 26 4 40C8 66 34 76 58 70Z','#b39372')+P('M58 66C38 68 22 78 26 94C42 104 56 94 60 78Z','#d2b594')+L('M10 46C24 62 40 66 56 62','#7d6046',3)+E(30,48,8,8,'#f3e4c8')+E(30,48,4,4,'#4b3626')+L('M56 30C48 24 42 16 40 8','#5f4733',3)+L('M52 26L45 27M47 20L40 22M43 14L36 15M52 26L53 19M47 20L48 13','#5f4733',2))+E(60,70,10,28,'#8d6d50')+L('M52 74h16M52 84h16','#6b503a',2.5)+E(60,46,13,12,'#efe0c6')+E(60,33,9,8,'#8d6d50')+eye(55.5,32,3.4)+eye(64.5,32,3.4),
+cricket:L('M36 76L30 94L22 100M50 80L50 96L42 104','#4a2a17')+L('M24 46C18 30 10 22 2 20M30 44C32 28 42 16 56 12','#4a2a17',2.5)+L('M100 74L118 66M100 78L118 82','#4a2a17',3)+E(70,72,36,16,'#5b351d')+P('M40 58C62 50 90 56 104 70C84 74 58 74 42 70Z','#8a5630')+L('M52 60L62 70M64 58L76 70M78 60L88 69','#5b351d',2)+E(42,64,12,17,'#6d4022')+E(26,62,15,17,'#7d4b28')+P('M60 82C64 66 78 50 90 38L98 43C94 60 82 78 68 88Z','#4a2a17')+L('M94 41L100 96L112 102','#4a2a17',5)+eye(21,56,5.5)+L('M15 71Q20 74 24 72','#3a1f10',2),
+beetle:legs('#17402a')+M(L('M52 30L42 22L34 24','#17402a',3))+E(60,72,34,36,'#2f9a4b')+P('M60 36A34 36 0 0 1 60 108A50 58 0 0 0 60 36','#1d7436')+E(46,62,6,14,'#8fe29a',18)+L('M60 46V107','#17552a',2.5)+P('M32 50Q60 24 88 50Q60 60 32 50Z','#247f3d')+E(60,32,14,10,'#17552a')+eye(50,30,4)+eye(70,30,4),
+longhorn:M(L('M52 28C36 14 14 20 8 44C6 60 8 74 14 86','#1d2026',4)+L('M31 18l1 1M17 26l1 1M9 42v1M8 58v1M11 73v1','#dfe6ee',5))+legs('#1d2026')+P('M40 54Q60 46 80 54L74 98Q60 116 46 98Z','#262b34')+L('M60 52V107','#0f1115',2)+M(E(50,64,3.5,3.5,'#fff')+E(47,76,3,3,'#fff')+E(53,85,3.5,3.5,'#fff')+E(51,97,2.6,2.6,'#fff'))+E(60,44,15,10,'#1d2026')+E(60,30,12,11,'#262b34')+eye(53,28,4)+eye(67,28,4),
+strider:E(60,64,54,46,'#c9ebf6')+E(60,64,40,33,'#e2f6fb')+M(L('M56 48L30 30L8 34','#38302b',3)+L('M56 60L26 76L10 100','#38302b',3)+L('M56 34L46 24L46 14','#38302b',3)+E(8,35,5,2.5,'#7cc3da')+E(10,101,5,2.5,'#7cc3da')+L('M57 24L50 10','#38302b',2))+E(60,60,7,34,'#4d423b')+E(58,58,2,22,'#8a7a6d')+E(60,28,8,7,'#38302b')+eye(54,27,3.6)+eye(66,27,3.6),
+diving:M(L('M44 54L30 46L24 36','#5c4a17')+L('M42 66L24 64L16 72','#5c4a17')+L('M44 80L20 88L12 108','#5c4a17',7)+L('M20 90L8 92M17 96L6 100M14 102L5 108','#5c4a17',2)+L('M52 24L42 14','#5c4a17',2.5))+E(60,68,31,42,'#d8a72a')+E(60,69,27,38,'#22402f')+P('M60 31A27 38 0 0 1 60 107A40 52 0 0 0 60 31','#172e21')+E(48,62,4,15,'#5b8a70',10)+L('M60 46V106','#0e1f16',2)+P('M37 44Q60 30 83 44Q60 54 37 44Z','#d8a72a')+P('M42 43Q60 34 78 43Q60 50 42 43Z','#22402f')+E(60,29,13,8,'#22402f')+eye(49,28,4)+eye(71,28,4),
+fly:M(E(30,74,13,32,'#d3e6ee',32)+L('M50 54L18 92M46 64L32 98','#93b3c1',1.6))+legs('#24282c',3)+E(60,80,16,22,'#3b5560')+L('M46 74h28M46 84h28M50 94h20','#22333b',3)+E(60,54,17,15,'#4b5a62')+L('M54 44v18M66 44v18','#24282c',2)+E(60,32,14,12,'#383f44')+E(47,29,10,12,'#c9301f',-15)+E(73,29,10,12,'#c9301f',15)+E(44,25,3,4,'#ff9c8a')+E(70,25,3,4,'#ff9c8a')+L('M60 42v5','#24282c',4),
+mosquito:M(E(32,46,25,7,'#cfe4ec',22)+L('M54 46L26 30L10 50L6 62','#3c3836',2.4)+L('M54 54L24 66L14 92','#3c3836',2.4)+L('M55 58L36 84L30 112','#3c3836',2.4)+L('M57 24L46 12M52 18l-6 1M49 15l0-6','#3c3836',2))+E(60,84,7,26,'#5a5350')+L('M54 72h12M53 82h14M54 92h12M56 101h8','#e9e4df',3)+E(60,48,11,13,'#46403d')+E(60,29,8,8,'#3c3836')+L('M60 22V4','#3c3836',2.5)+eye(55,28,3.6)+eye(65,28,3.6),
+hornet:M(E(30,56,26,9,'#f0c98a',32)+L('M50 48L14 72','#b98a45',1.6)+L('M54 20C48 10 42 8 36 12','#8a3d10',3.5))+legs('#7a3510')+`<clipPath id="hc"><path d="M60 62C84 64 84 92 60 116C36 92 36 64 60 62Z"/></clipPath><g clip-path="url(#hc)"><path d="M30 60h60v60H30z" fill="#f39a1c"/><path d="M30 70h60v7H30zM30 84h60v7H30zM30 98h60v20H30z" fill="#33201a"/></g>`+E(60,50,14,14,'#4a2a1c')+E(60,29,18,14,'#f7a823')+eye(50,26,5)+eye(70,26,5)+L('M54 37L58 41M66 37L62 41','#4a2a1c',3),
+stick:L('M6 104C40 92 80 60 114 20','#a87c4c',5)+L('M46 82L26 66L18 44M46 82L54 104L48 116M66 66L52 44L56 26M66 66L82 84L80 104M86 48L80 24L88 8M86 48L104 58L112 76','#7f8f3a',3.4)+L('M24 95L90 45','#93a544',8)+L('M36 86l3 4M50 76l3 4M64 65l3 4M78 54l3 4','#65742a',2)+E(94,42,8,6,'#a8bb55',-38)+L('M98 38L110 34M96 36L100 24','#65742a',2)+eye(96,39,3.4),
+stink:legs('#5a3d1c')+M(L('M53 24L42 16L36 6','#5a3d1c',3))+P('M60 26L74 34L96 48L88 62Q88 92 60 110Q32 92 32 62L24 48L46 34Z','#7ea43a')+P('M60 26L74 34L96 48L88 62Q88 92 60 110Q80 70 60 26Z','#648a29')+P('M40 54H80L60 86Z','#a6c95b')+P('M42 82L60 86L78 82Q74 98 60 108Q46 98 42 82Z','#6b4a26')+L('M32 58Q60 50 88 58','#4e6e1d',2)+E(60,28,11,9,'#648a29')+eye(52,26,3.8)+eye(68,26,3.8),
+dung:E(60,112,46,5,'#d9c9a5')+E(80,76,33,33,'#8a5d33')+P('M92 45A33 33 0 0 1 62 104A44 44 0 0 0 92 45','#6e4725')+L('M66 62l6-4M84 58l7 3M72 80l8 2M92 78l6-5M80 96l7-2','#b58452',4)+L('M34 72L50 58M38 86L54 84M20 84L14 108M32 90L36 110M26 66L38 44L52 46','#17181d',5)+E(28,78,15,23,'#2a2d38',24)+E(25,72,4,11,'#6b7188',24)+E(20,98,11,9,'#17181d',10)+eye(16,97,4)+eye(26,100,4),
+jewel:legs('#14532f',3.5)+M(L('M54 22L46 12','#14532f',3))+P('M38 50Q60 40 82 50Q86 84 60 116Q34 84 38 50Z','#12a35c')+M(P('M46 48Q44 80 57 108Q52 78 53 47Z','#d6392b')+L('M42 54Q42 78 52 98','#9ff2b0',2.5))+L('M60 48V114','#0b5c33',2)+P('M40 48Q42 32 60 30Q78 32 80 48Q60 56 40 48Z','#19b86a')+E(52,41,3.5,6,'#d6392b')+E(68,41,3.5,6,'#d6392b')+E(60,28,13,9,'#0e7f48')+eye(49,26,4.6)+eye(71,26,4.6),
+mole:M(L('M44 62L28 68L26 80M46 74L30 90L32 104','#6d4526')+P('M50 42L32 44L18 34L22 28L14 26L20 20L14 14L24 14L28 8L34 18L40 30Z','#8a5a33')+L('M54 18C50 8 44 4 38 4','#6d4526',2.5)+L('M56 104L46 118','#6d4526',3))+E(60,82,15,28,'#a9764a')+L('M46 78h28M46 88h28M49 98h22','#7f5230',2.5)+P('M48 62Q60 56 72 62L66 86L60 78L54 86Z','#d3a878')+E(60,46,18,20,'#8a5a33')+E(54,42,4,10,'#b98659',10)+E(60,24,11,10,'#6d4526')+eye(54,21,3.6)+eye(66,21,3.6),
+earwig:M(L('M50 48L32 40L26 28M50 58L28 60L20 70M50 66L32 78L28 92','#a5672a',3.5)+L('M55 18C48 10 40 8 30 12','#7a3f18',2.5)+L('M55 98C40 102 42 114 57 117','#7a3f18',5))+E(60,78,13,25,'#8f4a1d')+L('M48 72h24M47 80h26M48 88h24M51 96h18','#62300f',2.5)+P('M48 46H72L70 66H50Z','#c9812f')+L('M60 46V66','#62300f',2)+E(60,40,12,8,'#8f4a1d')+E(60,26,11,10,'#62300f')+eye(54,24,3.8)+eye(66,24,3.8),
+weevil:L('M48 84L38 98L28 100M64 90L62 106L52 110M84 86L92 102L102 106','#5a3a22',4.5)+E(76,66,34,28,'#a8673a')+P('M44 60A34 28 0 0 0 110 72A40 34 0 0 1 44 60','#82491f')+L('M62 44Q70 62 64 88M78 40Q90 62 82 92M94 46Q104 62 98 80','#82491f',2)+E(44,62,15,17,'#8f5429')+P('M38 50C22 50 10 66 8 92L14 93C18 78 28 70 42 70Z','#6d3d1a')+L('M18 72L8 58L2 60','#6d3d1a',3)+eye(33,58,5),
+scorpion:L('M60 88V118','#4b3a2a',3.5)+M(L('M52 38L30 34L26 14L40 8','#6b5139',7)+L('M46 58L26 64L14 58M48 74L28 86L18 104','#4b3a2a',3.5))+P('M46 44Q60 38 74 44Q82 72 60 98Q38 72 46 44Z','#7d6146')+P('M60 41Q70 40 74 44Q82 72 60 98Z','#654c35')+L('M48 50L68 82M72 50L60 66','#4b3a2a',2)+E(60,40,15,10,'#8f7153')+E(60,28,9,8,'#5b4530')+eye(54,26,3.8)+eye(66,26,3.8)});
+// 곤충이 아닌 작은 동물
+const seg=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+Object.assign(art,{
+spider:M(L('M50 48L30 34L22 10','#2e2530',4)+L('M48 53L20 46L6 26','#2e2530',4)+L('M48 58L20 66L6 90','#2e2530',4)+L('M50 63L32 84L24 114','#2e2530',4)+L('M55 38L50 28','#2e2530',4))+E(60,82,25,27,'#4a3a52')+P('M60 55A25 27 0 0 1 60 109A36 40 0 0 0 60 55','#35283c')+P('M60 66L67 78L60 90L53 78Z','#f2b632')+E(60,48,15,15,'#5d4a66')+eye(53,44,5)+eye(67,44,5)+E(56,36,2,2,'#1c1614')+E(64,36,2,2,'#1c1614')+L('M55 54Q60 58 65 54','#2e2530',2),
+centipede:seg(9,i=>{const y=26+i*10,x=60+Math.round(12*Math.sin(i*.8));return L(`M${x-8} ${y}L${x-22} ${y-3}L${x-28} ${y+6}M${x+8} ${y}L${x+22} ${y-3}L${x+28} ${y+6}`,'#f08a24',3.2)})+seg(9,i=>E(60+Math.round(12*Math.sin(i*.8)),26+i*10,11,7,i%2?'#8c2b1a':'#a8381f'))+L('M66 110L58 119M74 110L78 119','#f08a24',3)+L('M55 12C48 4 38 4 32 8M65 12C72 4 82 4 88 8','#f08a24',3)+E(60,18,13,10,'#d9541e')+eye(55,16,3.8)+eye(65,16,3.8),
+scorp:M(L('M48 60L30 54L20 62M47 68L28 68L18 78M48 76L30 82L22 94','#8a5a1c',3.5)+L('M50 48L34 40L28 26','#b87a28',6)+P('M29 30C16 28 12 14 20 4C21 12 24 15 28 16C30 12 32 8 38 6C42 16 38 28 29 30Z','#d2953a'))+L('M60 84C60 104 78 114 92 106C106 98 106 80 96 72','#b87a28',10)+L('M66 98l6-6M80 112l-2-9M99 100l-8-4M104 84l-9 2','#8a5a1c',2)+P('M101 77C92 76 86 68 78 70C82 60 96 58 103 68Z','#7a3a14')+E(60,68,16,22,'#d2953a')+L('M46 62h28M45 70h30M47 78h26','#8a5a1c',2.4)+E(60,46,14,11,'#b87a28')+eye(55,43,4)+eye(65,43,4),
+snail:P('M8 102C10 90 20 88 26 80C30 74 26 62 28 56C32 48 44 50 46 60C48 74 54 84 70 86H96C106 88 114 96 116 104Q60 110 8 102Z'.replace('M8 102C10 90 20 88 26 80C30 74 26 62 28 56','M22 104C16 96 18 84 18 74C16 62 20 54 28 52'),'#e9c48d')+L('M24 56L16 34M36 54L42 32','#e9c48d',4.5)+E(72,64,34,34,'#c8743a')+P('M84 32A34 34 0 0 1 56 94A44 44 0 0 0 84 32','#a95a28')+L('M72 66C72 60 80 60 80 67C80 78 62 78 61 65C60 48 88 46 91 64C94 86 60 92 50 74','#7a3c18',4)+eye(15,31,6)+eye(42,29,6)+L('M20 72Q25 77 31 73','#a0713c',2.5)+E(35,68,4,3,'#f3a08a'),
+worm:L('M20 46C24 20 48 22 50 46C52 78 58 100 76 98C96 96 88 66 106 62','#e58b85',17)+L('M24 40C28 26 42 28 44 46','#f4b0a8',4)+L('M41 58l18-2M44 72l17-4M52 88l14-9M70 105l1-15M87 97l-9-11M94 80l-15-5','#c96a66',2.2)+L('M49 47L50 53','#f2c0a6',18)+eye(15,44,5)+eye(27,44,5)+L('M16 52Q21 57 26 52','#a04844',2.4),
+pillbug:M(L('M36 44l-14-5M33 56l-16-1M32 68l-16 3M34 80l-14 7M40 92l-10 10','#4b5361',4)+L('M50 24L36 16L28 20','#4b5361',3))+E(60,66,33,44,'#7b8798')+P('M60 22A33 44 0 0 1 60 110A48 60 0 0 0 60 22','#5f6b7c')+L('M33 44Q60 54 87 44M28 56Q60 68 92 56M27 68Q60 82 93 68M31 82Q60 95 89 82M40 96Q60 106 80 96','#3f4856',2.6)+E(46,60,4,16,'#a9b4c3',8)+E(60,28,17,10,'#5f6b7c')+eye(52,26,4.4)+eye(68,26,4.4),
+millipede:(()=>{const pt=i=>[28+i*5.6,62+22*Math.sin(i*.42)];return seg(16,i=>{const[x,y]=pt(i).map(Math.round);return L(`M${x-1} ${y+6}l-3 13M${x+2} ${y+6}l1 13`,'#b5622c',2.2)})+seg(16,i=>{const[x,y]=pt(15-i).map(Math.round);return E(x,y,7,10,i%2?'#4a2c25':'#6e4236')})})()+L('M20 52L12 38M28 50L30 36','#b5622c',3)+E(23,61,13,13,'#8a5343')+eye(18,58,4.4)+eye(28,58,4.4)+L('M18 67Q23 71 28 67','#3a201a',2),
+crab:M(L('M34 72L14 70L6 82M34 80L16 84L10 98M40 88L26 98L24 110','#c43a1e',5)+L('M34 60L20 48','#c43a1e',7)+P('M20 50C4 46 2 26 14 14C14 24 18 28 22 30C24 24 28 20 36 20C40 34 34 50 20 50Z','#ee5a34')+L('M50 48L48 32','#c43a1e',4))+E(60,70,33,25,'#ee5a34')+P('M28 76Q60 92 92 76Q84 95 60 95Q36 95 28 76Z','#c43a1e')+eye(48,29,6.5)+eye(72,29,6.5)+L('M50 72Q60 80 70 72','#7e1f0c',3)+E(41,69,4.5,3,'#ff9c80')+E(79,69,4.5,3,'#ff9c80'),
+crayfish:M(L('M48 50L32 52L24 62M48 58L32 64L26 76M50 64L38 76L34 86','#7d3a22',3.5)+L('M50 42L32 38L26 28','#9c4a2b',6)+P('M27 32C14 30 10 14 18 3C20 12 23 15 26 16C27 11 30 7 35 5C40 16 37 29 27 32Z','#b9583a')+L('M56 22C52 10 46 4 42 2','#7d3a22',2.2)+P('M56 104L36 102Q34 116 48 117Z','#b9583a'))+P('M52 104H68L66 119H54Z','#d0714c')+P('M46 34Q60 12 74 34L72 68H48Z','#b9583a')+P('M47 66H73L68 106H52Z','#9c4a2b')+L('M47 74Q60 80 73 74M49 84Q60 90 71 84M50 94Q60 100 70 94M50 54Q60 46 70 54','#6b2d18',2.4)+eye(51,31,4.4)+eye(69,31,4.4),
+frog:M(P('M36 72C12 66 4 88 18 104L8 112H44L40 96Z','#4f9a2e')+L('M46 90L42 108L32 113M42 108L44 114M42 108L52 113','#5fb038',6))+E(60,80,31,30,'#6cc03f')+E(60,88,20,20,'#e4f3b4')+E(60,48,35,24,'#6cc03f')+E(40,28,13,13,'#6cc03f')+E(80,28,13,13,'#6cc03f')+eye(40,27,9)+eye(80,27,9)+L('M36 52Q60 70 84 52','#2f6418',3.2)+E(33,46,5,3.5,'#f5a08e')+E(87,46,5,3.5,'#f5a08e')+E(56,43,1.6,1.6,'#2f6418')+E(64,43,1.6,1.6,'#2f6418'),
+tadpole:P('M54 48C76 34 92 56 114 40C112 62 98 84 80 78C70 76 62 80 54 82Z','#8fa0a8')+L('M54 65C76 58 88 70 106 54','#4b5860',7)+E(38,64,31,27,'#4b5860')+E(34,74,19,13,'#8fa0a8')+E(44,48,12,5,'#76858d',12)+eye(20,58,6.5)+eye(42,58,6.5)+L('M24 72Q31 78 38 72','#262f35',2.6)+E(100,22,5,5,'#b7e2f0')+E(88,12,3.5,3.5,'#b7e2f0')+E(10,22,4,4,'#b7e2f0'),
+lizard:L('M60 78C62 98 84 88 92 100C98 110 84 118 74 113','#3f9a6a',8)+M(L('M52 46L34 42L28 28M52 76L36 82L32 98','#3f9a6a',6)+L('M28 28l-7-2M28 28l-2-7M28 28l5-6M32 98l-8 1M32 98l-3 7M32 98l5 6','#3f9a6a',3))+E(60,60,15,28,'#4fb57e')+P('M54 36Q60 30 66 36L63 88H57Z','#f0d558')+E(60,24,15,17,'#4fb57e')+eye(49,21,5.4)+eye(71,21,5.4)+E(57,11,1.4,1.4,'#1f5236')+E(63,11,1.4,1.4,'#1f5236')});
+// ---------- 추가 121종: 틀 + 색·무늬 ----------
+const R=v=>Math.round(v*10)/10;
+const rc=(k,m)=>Object.entries(m).reduce((s,[a,b])=>s.replaceAll(a,b),art[k]);
+const dots=(l,c)=>l.map(([x,y,r=3,q=r])=>E(x,y,r,q,c)).join('');
+const ring=(x,y,r,a,b)=>E(x,y,r,r,a)+E(x,y,r*.55,r*.55,b);
+const band=(x,cy,rx,ry,ys,c,w=5)=>ys.map(y=>{const h=R(rx*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2)));return`<path d="M${R(x-h)} ${y}H${R(x+h)}" stroke="${c}" stroke-width="${w}"/>`}).join('');
+const WG={round:['M58 56C44 14 8 10 8 36C8 56 34 66 58 62Z','M58 62C30 62 14 76 22 94C32 112 54 96 58 70Z'],
+ long:['M58 56C46 22 24 6 4 12C6 36 26 60 58 62Z','M58 60C34 60 20 72 24 90C30 104 52 96 60 68Z'],
+ tail:['M58 56C46 22 24 6 4 12C6 36 26 60 58 62Z','M58 60C34 60 20 72 24 90L28 94L26 114L34 112L36 96C50 92 58 80 60 68Z'],
+ comma:['M58 56C50 26 26 8 6 16L16 28L10 36L20 44L16 54C32 62 48 62 58 60Z','M58 62C36 62 18 70 20 84L28 86L28 98L40 96C52 94 58 82 58 70Z']};
+// 나비: s 모양, r 테두리, a 앞날개, b 뒷날개, x 무늬(왼쪽)
+const bf=(s,r,a,b,x='',v='',bd='#2b211d')=>M(P(WG[s][0],r)+P(WG[s][1],r)+`<g transform="translate(58 61) scale(.86) translate(-58 -61)">${P(WG[s][0],a)+P(WG[s][1],b)}</g>`+(v?L('M56 56L16 24M56 58L13 42M56 54L32 20M56 65L28 82M56 68L40 95',v,2):'')+x+L('M58 34C54 22 48 16 42 14',bd,3)+E(42,14,2.6,2.6,bd))+E(60,63,4.6,26,bd)+E(60,36,7,7,bd)+eye(56.5,35,2.6)+eye(63.5,35,2.6);
+const MW=['M58 48C36 26 14 26 4 40C8 66 34 76 58 70Z','M58 66C38 68 22 78 26 94C42 104 56 94 60 78Z'];
+const mt=(a,b,bd,x='',h=bd,w=MW)=>M(P(w[1],b)+P(w[0],a)+x+L('M56 30C48 24 42 16 40 8M52 26L45 27M47 20L40 22M43 14L36 15M52 26L53 19M47 20L48 13','#5f4733',2.2))+E(60,68,9,26,bd)+E(60,46,12,11,h)+E(60,33,8,7,bd)+eye(56,32,3)+eye(64,32,3);
+// 잠자리: b 배, t 가슴, e 눈, w 날개색, x 날개무늬, p 배무늬
+const df=(b,t,e,w='#bfe6ef',x='',p='',rx=5)=>M(E(31,42,29,7,w,10)+E(32,58,27,7.5,w,-10)+L('M56 44L8 38M56 54L10 62','#5ea9bb',1.2)+x)+E(60,82,rx,33,b)+p+E(60,46,9.5,15,t)+M(E(52,27,9,9,e)+E(49,24,3,3,'#ffffffcc'));
+const ds=(b,t,e,w='#d3edf3',x='',p='')=>M(E(32,46,28,5.5,w,22)+E(33,60,27,5.5,w,-4)+x)+E(60,80,3.2,36,b)+p+E(60,42,6.5,13,t)+E(60,25,12,6,t)+M(E(47,24,7,7,e)+E(45,22,2.3,2.3,'#ffffffcc'));
+// 딱정벌레: c 등, d 그늘, l 다리
+const bt=(o)=>{const{c,d,l='#2b2320',rx=30,ry=34,cy=72,p=d,h=l,hl='#ffffff55',x='',an='M53 26L44 18L36 18',j='',lw=4,px=.8,py=12,mid=l}=o,t=cy-ry;
+ return legs(l,lw)+M(L(an,l,3))+M(j)+E(60,cy,rx,ry,c)+P(`M60 ${t}A${rx} ${ry} 0 0 1 60 ${cy+ry}A${R(rx*1.6)} ${R(ry*1.3)} 0 0 0 60 ${t}`,d)+x+E(60-rx*.55,cy-ry*.25,3.5,ry*.32,hl,12)+(mid?L(`M60 ${t+8}V${cy+ry-1}`,mid,2.2):'')+E(60,t+5,R(rx*px),py,p)+E(60,t-8,R(rx*.42),9,h)+M(eye(60-rx*.32,t-10,4))};
+const lhA='M52 28C36 14 14 20 8 44C6 60 8 74 14 86',stA='M50 34L36 30L32 24';
+const stag=(jaw,o)=>bt({c:'#43333a',d:'#2c2126',l:'#1f1a1c',rx:25,ry:31,cy:80,px:.95,lw:5,an:stA,j:jaw,p:'#33272c',...o});
+const lh=(c,d,x,o={})=>bt({c,d,l:'#2a2422',rx:20,ry:33,cy:74,px:.75,an:lhA,x,...o});
+// 노린재
+const sb=(c,d,tri,tip,x='',l='#5a3d1c')=>legs(l)+M(L('M53 24L42 16L36 6',l,3))+P('M60 26L74 34L96 48L88 62Q88 92 60 110Q32 92 32 62L24 48L46 34Z',c)+P('M60 26L74 34L96 48L88 62Q88 92 60 110Q80 70 60 26Z',d)+P('M40 54H80L60 86Z',tri)+P('M42 82L60 86L78 82Q74 98 60 108Q46 98 42 82Z',tip)+x+E(60,28,11,9,d)+M(eye(52,26,3.8));
+// 매미
+const cc=(b,d,w,v,x='')=>legs(d)+E(60,68,18,34,b)+band(60,68,18,34,[78,88,97],d,2.5)+E(60,42,23,14,b)+x+M(P('M50 44C28 58 22 88 30 112C44 104 56 82 58 52Z',w)+L('M50 48C36 68 32 90 31 108M50 62C46 78 40 92 34 102M37 72L46 78',v,1.8))+E(60,28,20,10,d)+M(eye(41,27,6));
+// 벌
+const wp=(a,b,h,o={})=>{const{w='#cfe6ee',rx=15,ry=27,cy=88,ys=[74,86,98],t=b,tx=14,l=b,bw=7,x=''}=o;return M(E(30,54,26,9,w,30)+L('M54 20C48 10 42 8 36 12',l,3))+legs(l,3.6)+E(60,cy,rx,ry,a)+band(60,cy,rx,ry,ys,b,bw)+P(`M57 ${cy+ry-2}H63L60 ${cy+ry+5}Z`,b)+E(60,50,tx,14,t)+x+E(60,29,14,11,h)+M(eye(52,27,4.5))};
+// 파리
+const fl=(b,s,t,e,ys=[74,84,94],o={})=>M(E(30,72,12,31,o.w||'#d3e6ee',34)+L('M50 54L18 90','#93b3c1',1.5)+(o.wx||''))+legs(o.l||'#24282c',3)+E(60,80,o.rx||16,o.ry||23,b)+band(60,80,o.rx||16,o.ry||23,ys,s,o.bw||5)+E(60,52,16,14,t)+E(60,32,13,11,'#383f44')+M(E(47,29,10,12,e,-15)+E(44,25,3,4,'#ffffff99'));
+// 메뚜기 옆모습
+const gh=(c,d,l,k,x='',an='M24 42C20 26 12 18 6 16M28 40C28 24 24 14 18 8',wing=d)=>L('M34 72L28 90L20 96M46 76L46 92L38 100',k)+L(an,k,2.5)+P('M30 52C54 44 92 56 114 74C92 86 50 88 32 76Z',c)+P('M44 50C70 44 98 58 116 72C92 72 60 70 44 62Z',wing)+x+E(28,56,14,17,l,10)+E(42,62,11,16,c)+P('M56 76C62 60 78 42 88 26L94 30C90 48 78 70 64 82Z',k)+L('M91 28L98 94L110 100',k,5)+eye(24,50,5.5)+L('M18 66Q23 69 27 66',k,2);
+const lgA='M24 42C16 20 30 6 60 6M28 42C28 24 50 14 86 12';
+const wide=(c,k)=>P('M40 50C58 30 98 36 118 66C96 84 58 82 40 72Z',c)+L('M44 60C68 52 94 56 114 66M60 56L70 44M76 55L86 46M64 60L74 72M82 60L90 72',k,1.8);
+const wpat=(l,c)=>M(dots(l,c));
+Object.assign(art,{
+// 나비
+cabbage:bf('round','#d9dccb','#fffef4','#fbfae6',P('M8 36C8 20 18 14 30 18C22 26 16 34 10 44Z','#5a5a5a')+E(30,44,4,4,'#5a5a5a')),
+yellowb:bf('round','#4a4334','#ffdf3a','#ffe873',E(36,36,4,4,'#4a4334')+E(38,82,5,5,'#ff9a2e')+dots([[14,30,2.6],[13,40,2.6],[20,23,2.6]],'#ffdf3a')),
+peacocks:bf('tail','#15181f','#24435c','#1d6f86',dots([[31,86,4],[42,85,4]],'#d6408f')+dots([[24,26,2],[34,36,2],[44,44,2],[40,72,2]],'#6fd0dc'),'#15181f'),
+alpine:bf('tail','#0f1a1c','#1f5a4c','#1e9a92',L('M10 24C22 38 36 48 54 55M30 72C38 78 48 78 56 72','#5ff0d6',3.5)+dots([[31,88,3.5],[42,86,3.5]],'#e0508a'),'#0f1a1c'),
+oldsw:bf('tail','#1f1b1e','#ffd93a','#ffe15a',P('M56 55C46 50 38 40 34 26L22 20C28 38 40 54 56 58Z','#1f1b1e')+dots([[34,88,4],[44,84,4]],'#3f7fe0')+E(50,80,4,4,'#e2401b'),'#1f1b1e'),
+longtail:bf('tail','#15131a','#3a3643','#2b2733',dots([[30,84,4],[38,90,4],[46,86,4]],'#d8294a'),'#15131a'),
+dragonsw:M(P(WG.long[0],'#efe6cf')+P('M58 60C36 60 26 72 28 88L20 118L28 116L38 94C50 90 58 80 60 68Z','#efe6cf')+L('M14 18L22 32M26 22L34 40M38 32L44 48M34 72L44 82','#3a2c2a',4)+L('M30 88Q40 86 48 78','#d8332a',5)+dots([[32,94,2.5]],'#3f6fd0')+L('M58 34C54 22 48 16 42 14','#3a2c2a',3))+E(60,63,4.6,26,'#3a2c2a')+E(60,36,7,7,'#3a2c2a')+eye(56.5,35,2.6)+eye(63.5,35,2.6),
+apollo:bf('round','#c3c9c9','#f3f6f3','#f3f6f3',E(26,28,7,6,'#aeb6b6')+E(38,40,5,5,'#aeb6b6'),'#4a4a4a','#2f2b2b'),
+bluebottle:bf('long','#17171c','#17171c','#17171c',P('M16 18C24 34 38 50 56 56L56 60C36 58 20 42 12 20Z','#3fd4d8')+P('M56 62C44 64 36 74 34 90L40 90C44 80 50 72 57 70Z','#3fd4d8')+dots([[29,82,2.5],[31,91,2.5]],'#d8343c'),'','#17171c'),
+comma:bf('comma','#7a4a1c','#ee9a34','#ee9a34',dots([[26,28,4],[36,36,4],[30,44,4],[44,48,3.5],[34,74,4],[42,82,4],[46,70,3]],'#4a2a14')),
+admiral:bf('comma','#231c1c','#2d2424','#6b4630',L('M22 22C30 34 40 46 52 50','#f0562a',8)+dots([[14,22,2.6],[17,30,2.2]],'#fff')+L('M24 86Q36 94 48 88','#f0562a',6)),
+painted:bf('round','#4a3324','#f4a45e','#f0b070',P('M8 36C8 20 18 14 32 18L26 34L14 44Z','#2b211d')+dots([[16,28,2.6],[22,23,2.6],[17,36,2]],'#fff')+dots([[36,40,4],[44,50,3.5],[30,82,3],[37,88,3],[45,86,3]],'#4a3324')),
+emperor:bf('round','#2a1f38','#5a35c0','#5a35c0',dots([[18,30,3.5],[26,38,3.5],[34,30,3.5],[42,44,3.5],[22,46,3],[32,50,3],[34,78,3],[42,86,3],[44,74,3]],'#fff')+E(30,94,4,4,'#e8508a')),
+peacock:bf('comma','#5a3a2c','#c2402a','#a83c2a',ring(26,30,10,'#f6d24a','#3a4fa8')+E(26,30,3,3,'#1c1614')+ring(34,82,9,'#e9d9b8','#2f56b8')+E(34,82,3,3,'#1c1614')),
+fritil:bf('round','#2f2a3c','#f59a3e','#f59a3e',P('M8 36C8 16 26 10 40 22L28 46L10 44Z','#2f3350')+L('M16 38L34 20','#fff',5)+dots([[42,36,3],[46,48,3],[36,50,3],[32,78,3],[40,88,3],[44,76,3]],'#2f2a3c')),
+grassblue:bf('round','#6a6f86','#8fb4f0','#9cc0f5',dots([[26,34,2.4],[34,44,2.4],[30,84,2.4],[38,90,2.4],[42,80,2.4]],'#3c4666'),'','#59627c'),
+copper:bf('round','#5a4230','#ff7a24','#6b4c36',dots([[22,30,3.5],[30,24,3.5],[36,36,3.5],[26,42,3.5],[42,46,3]],'#2f211a')+L('M27 92Q38 100 48 90','#ff7a24',6)),
+bushbrown:bf('round','#7a5b40','#9b7855','#9b7855',L('M42 18Q36 40 38 60M42 64Q38 80 44 98','#e8d5b0',3)+ring(20,36,7,'#e8c65a','#241a16')+E(19,34,1.6,1.6,'#fff')+ring(30,84,6,'#e8c65a','#241a16')),
+skipper:M(P('M58 50C40 30 20 24 8 32C14 50 34 62 58 60Z','#8a5a2c')+P('M58 58C38 58 24 68 26 84C40 92 56 84 60 70Z','#a87236')+dots([[24,36,2.6],[30,42,2.6],[36,48,2.6],[34,72,2.4],[40,75,2.4],[46,76,2.4]],'#fff5d8')+L('M55 32L42 18','#4a2f18',3)+E(41,17,3.5,2.5,'#4a2f18',45))+E(60,64,10,24,'#7a4c24')+E(60,37,12,9,'#6b421f')+M(eye(51,34,4.6)),
+chestnut:bf('long','#3a2a26','#a9dbe0','#a9dbe0',P('M56 62C36 62 24 74 26 90C36 98 46 94 52 84L38 80Z','#9c4a2a'),'#3a2a26'),
+yellowtip:bf('comma','#dfe0d2','#fdfdf4','#f3f5e2',P('M6 16C16 12 26 16 32 22L22 32L14 26Z','#f8a92e')+E(32,34,3.6,3.6,'#33302c')+L('M8 17L18 28','#33302c',3)+dots([[34,76,3],[42,84,3],[36,88,3]],'#a6b36a')),
+glider:bf('long','#241d1c','#2f2624','#2f2624',L('M54 54L32 40M26 34L22 30M16 34L26 46M28 50L36 54','#fff',4.5)+L('M54 70Q42 70 34 76M50 84Q40 88 32 90','#fff',4.5),'','#241d1c'),
+beak:bf('comma','#4a3222','#5e4230','#5e4230',P('M54 54C44 48 34 38 28 28L36 28C44 38 50 46 56 50Z','#f08a34')+E(34,46,5,4,'#f08a34')+E(18,24,3.5,3.5,'#fff')+E(38,78,7,5,'#f08a34'))+L('M60 32V18','#4a3222',5),
+// 나방·애벌레
+silkmoth:mt('#ecdfbf','#dfcfa8','#f7efd9',L('M14 46C28 58 42 60 56 58M12 38C28 48 42 50 56 50','#d9c9a4',2.2)),
+silkworm:L('M34 86v10M52 90v10M72 90v10M90 86v10','#c9bfa6',5)+seg(6,i=>E(100-i*13,74-(i%2),13,15,i%2?'#f4efe2':'#e2dac6'))+E(28,62,18,19,'#f4efe2')+E(24,52,10,6,'#c9b08a')+eye(20,62,5)+eye(33,62,5)+L('M22 72Q27 76 32 72','#8a7a5c',2.4),
+hawkmoth:mt('#8d8a5c','#d88a72','#b39a6c',P('M4 40C20 36 38 44 58 56L58 62C38 56 22 50 8 50Z','#5f5e38')+E(28,44,4,4,'#d9d3a8'),'#6f6c44',['M58 46C40 24 16 12 2 18C10 42 32 66 58 66Z','M58 62C40 60 26 66 26 78C38 86 54 82 60 72Z'])+band(60,68,9,26,[72,80,88],'#e0a088',3),
+humming:M(P('M56 48C40 26 20 16 6 20C14 40 34 56 56 58Z','#c9b48c')+P('M56 56C42 56 32 62 32 70C42 76 54 70 58 64Z','#f29a3a')+L('M55 28L42 14','#5a4a2c',3)+P('M56 100L44 116L54 114L60 102Z','#33302c'))+E(60,72,13,30,'#8a7a4c')+band(60,72,13,30,[88],'#fff',4)+band(60,72,13,30,[95],'#33302c',6)+E(60,46,14,14,'#a3935e')+E(60,30,11,9,'#8a7a4c')+L('M60 22C60 10 70 4 78 8','#33302c',2.2)+M(eye(52,28,4.5)),
+luna:M(P('M58 48C42 24 20 18 4 26C10 48 32 62 58 62Z','#a9e6c0')+P('M58 58C36 58 26 70 30 82C34 94 28 104 18 114C32 116 42 106 44 94C52 88 58 80 60 70Z','#bdeecb')+L('M58 44C42 26 22 20 5 26','#8a3f5a',4)+ring(30,42,5.5,'#f0d264','#8a3f5a')+ring(40,76,5,'#f0d264','#8a3f5a')+L('M56 32C48 26 44 18 42 12M52 27L45 28M47 20L41 22','#c9a23a',2.6))+E(60,62,9,24,'#fbfdf4')+E(60,38,9,8,'#fbfdf4')+M(eye(55.5,37,3.4)),
+cynthia:mt('#a9794c','#a9794c','#e9dcc4',L('M6 44C24 58 42 62 56 58','#f6d9d2',5)+P('M28 36C36 34 40 42 34 48C36 42 32 38 28 36Z','#fbeecb')+E(9,37,4,4,'#3a2f3f')+L('M30 90C40 90 50 84 56 76','#f6d9d2',4),'#8a5c36',['M58 48C40 20 18 14 2 28C6 34 6 38 4 44C16 66 38 74 58 70Z',MW[1]]),
+spongy:mt('#ece4d4','#e4dac6','#d8c4a0',L('M14 34L18 42L26 38L32 48L40 44L46 54M10 48L20 54L28 54L36 62','#5a4636',2.6)+E(38,40,3,3,'#5a4636'),'#efe6d4'),
+inchworm:L('M16 96C34 96 40 82 42 62C44 34 74 34 78 62C80 82 88 96 104 94','#7fbf3c',15)+L('M46 52C50 44 62 38 72 50','#b5e07a',4)+L('M96 101v9M106 100v9M16 101v8M26 100v8','#4f8a22',4)+E(16,90,14,14,'#9ad455')+eye(11,86,4.6)+eye(22,86,4.6)+L('M12 97Q17 100 21 97','#4f8a22',2.4),
+pinecat:seg(9,i=>L(`M${26+i*10} 56l-5 -16M${29+i*10} 56l4 -17M${26+i*10} 88l-3 9M${30+i*10} 88l3 9`,'#5a4030',2))+seg(8,i=>E(102-i*10,72,12,15,i%2?'#7a6250':'#5e4a3c'))+dots([[42,62],[62,62],[82,62],[102,64]],'#e8a03a')+E(24,68,17,17,'#8a5a3a')+eye(18,65,5)+eye(31,65,5)+L('M19 77Q24 81 30 77','#3a261a',2.4),
+bagworm:L('M10 14H110','#8a6238',6)+L('M60 14V34','#c9b89a',3)+P('M46 48C38 62 34 88 48 110H72C86 88 82 62 74 48C70 34 50 34 46 48Z','#8b6b45')+L('M48 48L40 92M56 42L52 108M66 42L70 106M74 50L80 90M44 70L62 76M58 58L78 64M50 92L74 88','#5d4329',4.5)+L('M52 50L46 78M70 52L66 84','#b8956a',4)+E(60,40,12,11,'#5a3f2a')+M(eye(55,38,4)),
+// 딱정벌레
+seven:bt({c:'#e0301e',d:'#bd2013',rx:37,ry:38,cy:68,p:'#2b2320',px:.5,py:13,x:E(60,42,7,6,'#2b2320')+wpat([[40,54,6.5],[36,78,6.5],[50,92,5.5]],'#2b2320')}),
+ladyb28:bt({c:'#d9703a',d:'#bb5524',rx:37,ry:38,cy:68,p:'#c9602c',h:'#a84a1e',px:.5,x:wpat([[50,46,3],[38,50,3],[30,60,3],[42,62,3.4],[53,60,3],[28,72,3],[38,75,3.4],[50,74,3],[33,86,3],[44,88,3.4],[54,88,3],[44,99,2.6],[54,101,2.4],[35,66,2]],'#2b2320')}),
+yellowlb:bt({c:'#ffd534',d:'#e8b616',rx:35,ry:36,cy:68,p:'#fff6d2',h:'#fff0b8',l:'#7a5a14',px:.55,x:M(E(53,37,2.6,2.6,'#2b2320'))}),
+flatstag:stag(L('M52 38C34 34 34 16 46 4','#1f1a1c',9)+L('M40 26L49 27M42 14L48 15','#1f1a1c',4),{c:'#2e2a2c',d:'#1c191b',rx:28}),
+sawstag:stag(L('M52 38C28 34 24 14 48 4','#7a2f18',6)+L('M33 26L42 27M32 19L39 20M37 11L43 14','#7a2f18',3.4),{c:'#8e3b1f',d:'#6b2912',p:'#7a3018',l:'#4a1a0c',h:'#7a3018'}),
+giantstag:stag(L('M50 38C26 36 24 14 44 6','#141214',8)+L('M32 18L44 22','#141214',5),{c:'#2a2628',d:'#171416',rx:27,x:M(L('M44 58V100M51 54V106','#4a4448',1.6))}),
+relict:lh('#7a5a2c','#5c4119','',{rx:23,ry:37,cy:72,l:'#4a3214',p:'#8a6a34',j:P('M54 22L48 8L56 14Z','#4a3214'),x:M(E(48,52,4,3,'#e8c86a'))}),
+citrus:lh('#1c2027','#0f1115',M(dots([[50,58,3.5],[46,70,3],[54,72,3],[49,83,3.5],[53,95,3]],'#fff'))),
+mulberry:lh('#b7a26c','#97834f',M(dots([[52,46,2],[47,48,2],[55,52,2],[50,54,2]],'#3a2f1c')),{l:'#5d4d2c',p:'#a08d58'}),
+oaklong:lh('#7d6a58','#63523f',M(dots([[50,54,3.4,4.5],[47,68,3,5],[54,76,3,5],[49,90,3,5]],'#fbf6e6')),{l:'#4a3b2c',p:'#8d7a66'}),
+tigerlong:lh('#f0b62a','#d99a14',band(60,74,20,33,[56,72,90],'#2f1f14',7),{p:'#c0471f',h:'#e0a020',l:'#8a3a14'}),
+chafer:bt({c:'#4f9a3c',d:'#36772a',l:'#254f1e',rx:27,ry:32,x:M(dots([[48,64,2.2],[42,76,2.4],[52,82,2],[46,92,2.2]],'#f5efd2'))}),
+whitespot:bt({c:'#6f5a34',d:'#544222',l:'#33280f',rx:29,ry:33,p:'#5f4c2a',x:M(dots([[44,58,3,2],[38,72,3,2],[51,70,2.5,2],[45,84,4,2],[54,92,3,2],[44,96,2.6,2]],'#fdf6dc'))}),
+antler:bt({c:'#c9b897',d:'#ab9876',l:'#6b3a1c',rx:27,ry:31,cy:78,p:'#c9b897',h:'#8a4a24',an:stA,j:L('M50 40C36 38 28 28 34 12M34 26L24 18','#8a4a24',5.5),x:L('M52 48V58M68 48V58','#3a2414',4)}),
+horndung:bt({c:'#22242b',d:'#121318',l:'#121318',rx:33,ry:33,cy:76,p:'#2e313a',lw:6,x:M(L('M42 58V96M50 54V104','#474b58',2)),mid:'#0b0c0f'})+P('M55 38Q60 6 70 4Q64 18 66 38Z','#121318'),
+cockchafer:bt({c:'#a8602c',d:'#874818',l:'#5a2f12',rx:28,ry:35,p:'#6b3f20',x:M(L('M44 54V92M52 50V102','#e0b487',2.4)),j:L('M50 26L36 16M49 23L38 9M48 20L42 5','#c98a4c',4)}),
+tigerb:bt({c:'#1f8f6a',d:'#146a4c',l:'#2a4a7a',rx:21,ry:32,cy:76,p:'#c8542a',h:'#2a9a78',px:.7,lw:3,j:L('M54 22L50 10','#e9dcc0',4),x:band(60,76,21,32,[66],'#d8482a',9)+M(dots([[47,82,4],[52,96,3.4]],'#fff'))}),
+groundb:bt({c:'#b03a2a',d:'#8a2618',l:'#2a1614',rx:23,ry:35,cy:74,p:'#c9502e',px:.7,h:'#8a2618',j:L('M55 20L52 9','#2a1614',4),x:M(L('M44 58V92M51 52V102','#6b1a10',2))}),
+bombard:bt({c:'#2a2422',d:'#171312',l:'#c98a2a',rx:22,ry:30,cy:72,p:'#e8a838',h:'#e8a838',px:.65,x:band(60,72,22,30,[68],'#f2b632',9)})+M(E(48,112,6,4,'#d8dde0')+E(38,115,4,3,'#e6eaec')),
+burying:bt({c:'#211d1e',d:'#141112',l:'#141112',rx:25,ry:33,cy:74,p:'#141112',x:band(60,74,25,33,[62,86],'#f07a28',9)}),
+click:bt({c:'#7a5230',d:'#5c3a1e',l:'#3a2412',rx:17,ry:38,cy:74,p:'#66421f',px:.98,py:15,x:M(L('M50 58V96','#4a2e16',2))}),
+leafroll:L('M40 84L28 98M56 92L50 108M76 88L86 104','#1f1a1a',4.5)+E(70,74,28,24,'#d8391f')+P('M46 64A28 24 0 0 0 97 82A36 34 0 0 1 46 64','#b0260f')+L('M58 56Q66 74 62 94M74 51Q84 70 78 96','#8a1c0a',2)+P('M50 78L52 56L28 34L20 42Z','#1f1a1a')+E(22,34,13,11,'#1f1a1a')+L('M14 30L4 22M18 26L14 12','#1f1a1a',3)+eye(19,32,4.4),
+tortoise:legs('#8a6a2c',3)+E(60,64,45,46,'#f3e7b8')+E(60,66,29,33,'#d9a52c')+P('M60 33A29 33 0 0 1 60 99A44 44 0 0 0 60 33','#b98618')+L('M60 40V98M44 58L52 66M76 58L68 66M46 82L54 78M74 82L66 78','#7d560c',2.4)+E(60,32,14,9,'#c4911f')+M(eye(54,30,3.8)),
+leafb:bt({c:'#2456b8',d:'#173c8c',l:'#14264f',rx:26,ry:33,p:'#1d489e',px:.65,hl:'#a8d0ffaa'}),
+firebeetle:bt({c:'#e8361f',d:'#c4240f',l:'#1c1614',rx:23,ry:35,cy:74,p:'#e8361f',px:.6,h:'#1c1614',j:L('M53 24L38 10M48 19l-7 2M44 15l-6 3','#1c1614',2.6)}),
+blister:legs('#1b2238',4)+M(L('M54 20C46 10 38 12 34 18','#1b2238',3.5))+E(60,82,21,30,'#25305c')+band(60,82,21,30,[84,93,102],'#151b36',2.6)+M(P('M58 54C42 54 36 68 42 80C52 80 58 72 60 62Z','#33427c'))+E(60,48,9,10,'#25305c')+E(60,29,14,12,'#25305c')+M(eye(52,27,4.4)),
+darkling:bt({c:'#33292a',d:'#201819',l:'#201819',rx:23,ry:36,cy:74,p:'#2a2021',px:.88,x:M(L('M43 60V90M48 54V98M54 50V104','#574a4a',1.6))}),
+rove:legs('#a8561c',3.4)+M(L('M54 20L44 10L34 12','#5a2f12',3))+E(60,86,11,28,'#e07a24')+band(60,86,11,28,[80,90,100],'#a8501a',2.6)+E(60,108,7,7,'#1f1a1c')+P('M45 50H75L73 74H47Z','#1f3f6b')+L('M60 50V74','#0f2340',2)+E(60,44,12,9,'#e07a24')+E(60,28,11,10,'#1f1a1c')+M(eye(53,26,4)),
+riceweevil:rc('weevil',{'#a8673a':'#5e3324','#82491f':'#432014','#8f5429':'#5e3324','#6d3d1a':'#432014','#5a3a22':'#341a10'})+dots([[64,54,5],[90,54,5],[70,80,5],[94,78,5]],'#d98a4a'),
+soldier:bt({c:'#c98f3c',d:'#a87224',l:'#3a2c1c',rx:18,ry:36,cy:74,p:'#e0a850',px:.8,h:'#3a2c1c',x:E(60,42,5,5,'#3a2c1c'),an:'M53 26C42 14 32 12 22 18'}),
+grub:L('M88 34C112 52 104 96 66 100C36 102 22 82 28 62','#f3e6cc',30)+L('M74 30L70 48M96 44L82 56M102 66L84 68M96 90L82 78M72 104L68 84M46 98L54 82M28 82L44 74','#d6c29a',2.4)+E(98,72,8,14,'#c9b699')+L('M46 56L60 58M44 66L58 70M48 76L60 82','#b5732c',4)+E(30,50,17,15,'#c8782c')+eye(24,48,5)+eye(37,48,5)+L('M26 58Q31 61 36 58','#6b3a10',2.4),
+// 풀벌레
+longhead:L('M34 78L28 96L20 100M48 80L48 96L40 104','#4b8f22')+L('M16 38L4 20M20 38L12 16','#4b8f22',5)+P('M10 40L22 36C40 56 90 62 118 84C80 88 46 86 34 78Z','#8fce4c')+P('M40 60C70 60 98 70 118 84C90 82 60 78 42 72Z','#64a834')+L('M26 48C50 64 84 70 110 82','#d9f0a8',2.5)+P('M54 78C62 58 80 32 94 14L99 18C92 42 76 70 62 84Z','#4b8f22')+L('M97 16L104 96L114 102','#4b8f22',4)+eye(23,44,4.6),
+ricehop:gh('#d9c25a','#a98f3a','#9ad455','#6f8a2c',L('M34 56C58 56 86 62 110 72','#5a4420',4)),
+locust:gh('#b08a54','#8a6a3c','#8fb84a','#6b4f2a',dots([[62,58,4,2],[74,62,4,2],[88,64,4,2],[98,69,3,2],[80,56,3,2]],'#4a3418')),
+bandwing:gh('#7fae4c','#6b5236','#8fbf5a','#4f6a2c',P('M58 50L66 51L64 70L56 69ZM80 53L88 57L84 71L76 71Z','#3a2a1a')),
+bushcr:gh('#7cb342','#5d8f2c','#9ccc55','#3f6b1c',dots([[60,60,3],[70,62,3],[80,65,3],[92,68,3]],'#33240f')+L('M112 74L120 66','#7a4a1c',4),lgA),
+katydid:gh('#8fd050','#6cb838','#a9e06a','#3f8a24',wide('#7cc844','#4f9a2c')+L('M42 50Q58 38 74 38','#9c6a34',4),lgA),
+bellcr:L('M36 78L30 96M50 82L50 98M84 80L94 98','#2a201c',3.4)+L('M26 48C10 34 8 16 20 6M30 46C34 26 50 14 70 10','#efe9dc',2.6)+E(70,70,38,22,'#2f2521')+P('M38 60C54 44 96 48 110 70C92 88 54 86 38 76Z','#43352e')+L('M50 62Q70 52 96 62M52 72Q74 66 102 72M64 56V80M82 56V80','#7d6a5c',2)+E(28,62,15,15,'#2f2521')+eye(23,59,5)+L('M20 71Q25 74 30 71','#cbbca9',2),
+fieldcr:rc('cricket',{'#5b351d':'#2a1a14','#8a5630':'#5a3a28','#6d4022':'#33211a','#7d4b28':'#3a2620','#4a2a17':'#1d120e'})+L('M16 50Q24 43 34 48','#ecd9a8',3.4),
+camelcr:L('M40 84L30 104L22 106M54 86L50 106L42 110','#8a5a2c',3.4)+L('M22 60C8 40 10 16 34 8M26 58C28 32 52 14 84 14','#8a5a2c',2.2)+P('M22 70C28 40 68 34 92 62C104 76 98 90 80 90C56 92 30 90 22 78Z','#c48a4c')+L('M44 46Q50 66 46 88M58 43Q66 64 62 90M74 48Q82 68 78 90','#7d4c22',3)+E(24,70,12,14,'#d9a566')+P('M62 82C70 62 84 40 98 28L104 33C98 54 86 74 72 88Z','#a86c34')+L('M101 30L106 102L116 108','#8a5a2c',4)+eye(19,66,4.8),
+smallmantis:rc('mantis',{'#7cc142':'#a3825a','#58a02e':'#7d6040','#8fd050':'#b8966a','#6bb038':'#8f6f4a','#9fdc5e':'#c4a47a','#4b8f22':'#5f4730'}),
+bigmantis:rc('mantis',{'#7cc142':'#5fae3a','#58a02e':'#a8793c'})+E(66,68,4,5,'#e8c040')+L('M64 64C84 70 102 88 112 104','#8fd050',3),
+roach:legs('#6b3214',3.6)+M(L('M54 20C44 4 24 4 10 16','#6b3214',2.6)+L('M54 106L46 116','#6b3214',3))+E(60,72,25,38,'#a0522a')+P('M60 36C84 50 82 92 64 110C52 90 48 60 60 36Z','#874020')+L('M60 40C50 62 50 86 58 108M72 58L66 96','#6b3214',1.8)+E(60,42,25,14,'#7a3a18')+E(60,42,14,7,'#a86238')+E(60,26,10,7,'#5a2810')+M(eye(54,24,3.4)),
+termite:M(L('M50 48L32 40L24 48M50 56L28 58L20 68M50 62L32 74L28 88','#d8c49a',3.4)+L('M54 22C46 12 38 12 32 18','#cbb488',4))+E(60,88,18,26,'#f6ecd4')+band(60,88,18,26,[76,86,96,105],'#d8c49a',2.4)+E(60,55,13,13,'#f0e2c0')+E(60,31,16,14,'#e8b45c')+M(eye(53,29,4)+L('M57 18L52 11','#8a5a1c',4)),
+pygmy:gh('#8d7656','#6b563a','#a08866','#54412a',P('M36 50L58 42L118 72L60 72Z','#7d6748')+dots([[64,58,4,3],[82,64,3,2]],'#3f3020')),
+treecr:L('M36 74L26 90M48 76L46 94','#9ab86a',3)+L('M22 56C6 40 10 16 34 8M26 54C30 30 54 14 86 14','#9ab86a',2.2)+P('M36 58C56 46 96 50 112 68C94 80 54 80 36 72Z','#dcebae')+L('M44 64H108M58 56L64 74M74 54L80 75M90 56L94 74','#a9c272',1.8)+E(26,62,13,11,'#c9dd94')+L('M62 76C74 62 84 50 92 42L100 98L108 102','#9ab86a',4)+eye(22,59,4.6),
+antlion:M(E(32,38,31,8,'#e3ded0',24)+E(33,58,30,8,'#efeadc',2)+L('M54 46L10 26M56 58L8 58M34 32L30 42M22 27L18 36M30 54L28 63','#8f846c',1.4)+L('M55 22C48 14 46 10 40 8','#4a4234',4))+E(60,80,4.5,34,'#5d5342')+band(60,80,4.5,34,[70,82,94],'#a89a7c',3)+E(60,44,9,13,'#4a4234')+E(60,27,11,8,'#5d5342')+M(eye(52,26,4.4)),
+lacewing:M(P('M58 46C40 26 18 24 4 36C14 56 38 62 58 58Z','#d6f2c4')+P('M58 58C38 58 20 68 18 84C34 92 52 82 60 68Z','#e4f8d6')+L('M56 50L10 38M56 54L22 50M40 34L34 54M26 30L22 48M56 64L24 82M40 64L38 82','#8cc472',1.5)+L('M56 26C46 14 30 8 14 10','#7ab35c',2.2))+E(60,72,5,28,'#8fd06a')+E(60,44,8,12,'#7cc254')+E(60,29,9,8,'#8fd06a')+M(E(51,28,5.5,5.5,'#e8a92a')+E(50,27,2,2,'#fff')),
+// 잠자리
+reddf:df('#e02a1c','#c4200f','#d8301c','#f3dcd2',E(50,54,9,5,'#f0973a')),
+wander:df('#eab03a','#c9902c','#a8421f','#e2eef0','',L('M60 60V108','#a8421f',2)),
+skimmer:df('#8fb0cc','#5d7486','#2f5f6b','#cfe6ec','',E(60,107,5,9,'#1f252b')),
+emperordf:df('#7a5a34','#8cc24a','#6f9a34','#e6ecd4','',E(60,60,7,8,'#4fa8e0')+band(60,82,5,33,[78,90,102],'#3a2a18',4),6),
+goldring:df('#1d1a1c','#26221f','#2fae7a','#dbe9ec','',band(60,82,7,33,[62,72,82,92,102],'#ffd22e',4)+L('M55 38L52 54M65 38L68 54','#ffd22e',3.4),7),
+butterdf:M(P('M58 42C42 26 18 22 4 30C10 46 34 54 58 52Z','#27306e')+P('M58 50C34 50 12 58 14 80C32 90 52 76 60 62Z','#1c2050')+P('M4 30C12 26 20 26 26 28L22 44C14 42 8 38 4 30Z','#dcecf2')+L('M56 56L22 72M54 46L28 36','#6a78d8',2))+E(60,80,4.6,26,'#15172c')+E(60,46,9,13,'#15172c')+M(E(52,28,8,8,'#4a3a3c')+E(49,25,2.6,2.6,'#ffffffcc')),
+demois:ds('#1f9a8a','#15756a','#26302f','#3a5a6e',L('M54 54L10 36M54 60L12 64','#7fb8cc',1.5)),
+blackdam:ds('#1c7a4c','#17212a','#17212a','#24222a',L('M54 54L10 36M54 60L12 64','#55505c',1.5)),
+damsel:ds('#4fb0e8','#3f8fc4','#2f6fa8','#d9eff6','',band(60,80,3.2,36,[60,72,84,96],'#1d2a36',4)),
+pied:df('#23201f','#2b2726','#3a3230','#dfe9ea',E(53,58,6,5,'#4a3a30'),band(60,82,6,33,[68,75],'#fff0a8',8),6),
+// 매미·노린재
+mingming:cc('#3f7a5c','#1f2f2a','#dcefe6','#5a8a7a',dots([[50,42,3],[70,42,3],[60,38,2.4]],'#8fd4b0')),
+blackcic:cc('#26221f','#141110','#efe6d2','#b5742c',''),
+kaempfer:cc('#6b6a42','#3a3822','#c9bfa2','#5a4c30',''),
+lantern:legs('#201c1c',3.4)+P('M50 40C26 50 14 82 24 108C44 104 58 80 60 50C62 80 76 104 96 108C106 82 94 50 70 40Z','#d9c9bb')+M(P('M24 108C20 98 20 90 22 84L40 96C36 102 30 106 24 108Z','#8f8078')+dots([[42,54,3.6],[34,66,3.6],[46,72,3.6],[34,80,3.6],[46,88,3]],'#2b2322'))+P('M60 58L74 104H46Z','#d8342a')+L('M56 88h8M55 96h10','#2b2322',3)+E(60,42,17,11,'#bfae9f')+E(60,28,12,10,'#a89689')+M(eye(51,27,4.4)),
+aphid:M(L('M44 62L26 52L18 58M44 74L24 74L16 84M46 86L30 98L28 110','#6b9a3a',3)+L('M53 28C40 12 26 12 14 22','#6b9a3a',2.4)+L('M48 98L40 114','#4f7a24',4))+P('M60 30C82 34 94 66 86 92C78 112 42 112 34 92C26 66 38 34 60 30Z','#a8d860')+P('M60 30C82 34 94 66 86 92C80 106 68 108 60 108C80 86 78 50 60 30Z','#8cc244')+L('M40 72Q60 80 80 72M38 86Q60 94 82 86','#7aae38',2)+E(60,34,16,12,'#b9e274')+M(eye(51,31,4.8))+L('M55 40Q60 43 65 40','#4f7a24',2),
+leafhop:legs('#c9a83a',3)+P('M42 44Q60 36 78 44Q82 84 66 112H54Q38 84 42 44Z','#d3dc4a')+P('M50 100Q60 104 70 100L66 112H54Z','#23201f')+L('M60 56V104M50 58Q50 84 56 100M70 58Q70 84 64 100','#a9b22c',2)+P('M36 44Q60 34 84 44L60 62Z','#e6ec6c')+E(60,32,22,13,'#e6ec6c')+dots([[60,30,3],[60,42,3],[52,48,2.4],[68,48,2.4]],'#23201f')+M(eye(43,32,4.6)),
+frogh:M(E(30,96,16,12,'#eef8fb')+E(22,104,9,8,'#fff')+E(42,106,12,9,'#fff'))+E(60,106,16,9,'#eef8fb')+legs('#5a4430',3)+P('M36 48Q60 30 84 48Q88 84 60 106Q32 84 36 48Z','#a37c50')+P('M60 38Q78 40 84 48Q88 84 60 106Q76 72 60 38Z','#86623a')+L('M60 58V102M40 64L56 72M80 64L64 72','#efdcb8',3)+E(60,36,18,11,'#8f6a42')+M(eye(46,34,4.6)),
+plantho:legs('#8ab86a',3)+P('M52 38C28 44 14 74 26 104C46 104 58 84 60 56C62 84 74 104 94 104C106 74 92 44 68 38Z','#d9f3d0')+M(L('M50 46C36 60 28 82 30 98M52 60C46 76 40 90 36 98M36 66L46 74','#9ccf8e',2)+L('M27 104C46 104 58 84 60 56','#f0a8b8',2.6))+E(60,42,13,11,'#b5e3a2')+E(60,29,12,9,'#c9ecb8')+M(eye(51,28,4.4)),
+jewelbug:legs('#1c3a34',3.6)+M(L('M53 24L42 14','#1c3a34',3))+E(60,68,33,42,'#1fae6e')+P('M60 26A33 42 0 0 1 60 110A50 60 0 0 0 60 26','#138a52')+L('M34 48Q60 36 86 48M44 60Q60 76 76 60M36 80Q48 74 54 86M84 80Q72 74 66 86M50 100Q60 92 70 100','#e23a2a',5)+E(60,27,13,9,'#138a52')+M(eye(51,25,4.4)),
+heartbug:sb('#6f9a4a','#547a34','#7a4a2c','#8a4a34',P('M60 78C44 66 48 54 55 55Q59 56 60 61Q61 56 65 55C72 54 76 66 60 78Z','#fff4c0')),
+leaffoot:legs('#5a3a20',5)+M(L('M54 22L40 14L30 4','#5a3a20',3.4)+E(26,98,5,9,'#5a3a20',20))+P('M60 28L82 46Q80 60 74 66Q90 88 60 112Q30 88 46 66Q40 60 38 46Z','#8f6338')+P('M60 28L82 46Q80 60 74 66Q90 88 60 112Q74 72 60 28Z','#744c26')+L('M46 62L60 78L74 62M60 78V108','#4a2e14',2.4)+M(L('M40 82L46 80M42 94L48 90','#f0dcae',3.4))+E(60,26,9,8,'#5a3a20')+M(eye(54,24,3.6)),
+assassin:legs('#1d1819',4.4)+M(L('M56 16L42 8L30 14','#1d1819',2.6)+L('M35 80L42 78M34 90L42 88M38 100L46 96','#fff',4))+P('M60 40Q80 50 88 84Q82 110 60 114Q38 110 32 84Q40 50 60 40Z','#c02a20')+P('M46 58Q60 50 74 58Q78 92 60 112Q42 92 46 58Z','#241d1e')+E(60,48,14,10,'#241d1e')+E(60,26,7,13,'#1d1819')+L('M60 14C64 8 70 10 70 18','#1d1819',3)+M(eye(54,22,3.6)),
+// 벌·개미·파리
+bumble:wp('#2b2320','#2b2320','#2b2320',{rx:25,ry:29,cy:80,ys:[],tx:24,t:'#ffce2e',x:E(60,56,17,7,'#ffe37a')+E(60,102,15,9,'#f08a24')+band(60,80,25,29,[84],'#ffce2e',7)}),
+gianthor:wp('#f29a1c','#3a1f14','#ffb42e',{rx:20,ry:31,cy:86,ys:[72,84,96,106],tx:18,t:'#3a1f14',l:'#4a2414',w:'#d9a860',bw:6,x:L('M50 44Q60 38 70 44','#f29a1c',4)}),
+paperw:wp('#e0982c','#5a2f14','#c9762a',{rx:12,ry:26,cy:88,ys:[76,86,96],t:'#7a3f1c',tx:12,l:'#a8602a',w:'#e6c890',bw:4}),
+threadw:M(E(34,44,22,7,'#d9dde0',26)+L('M54 20C46 10 38 10 32 16','#1d1a1c',3))+legs('#1d1a1c',3.2)+L('M60 58V88','#d9622a',4)+E(60,98,10,16,'#1d1a1c')+E(60,88,8,7,'#e0702e')+E(60,46,11,14,'#1d1a1c')+E(60,27,12,10,'#1d1a1c')+M(eye(53,25,4)),
+ichneu:M(E(34,42,24,7,'#e2dcc6',26)+L('M55 20C44 4 26 2 12 8','#c98a3a',2.4))+legs('#c98a3a',3)+E(60,76,8,24,'#8a3f1c')+band(60,76,8,24,[70,80,90],'#f0c25a',3)+L('M60 98C62 108 58 114 54 118M58 98L48 116M62 98L74 116','#5a2a14',2.2)+E(60,44,11,13,'#6b3018')+E(60,26,11,10,'#8a3f1c')+M(eye(53,24,4.4)),
+queenant:M(E(28,62,12,34,'#e3e8e4',30)+E(38,74,8,26,'#eef2ee',22)+L('M50 50L18 90','#a9b3ad',1.5))+art.ant+M(E(52,17,0,0,'none'))+P('M48 17L46 5L54 11L60 3L66 11L74 5L72 17Z','#ffce2e'),
+hover:fl('#ffc62e','#2b2320','#6b5a34','#8a3320',[68,78,88,97],{w:'#dcecf0'}),
+robber:fl('#c9a24a','#33261a','#7a6242','#2f4a3a',[66,76,86,96,106],{rx:9,ry:36,w:'#d6cdb8',l:'#5a3f24'})+E(60,114,5,5,'#fff'),
+crane:M(E(30,42,28,6,'#d9d3c4',24)+L('M54 48L30 24L4 34M54 54L22 60L4 92M55 60L34 84L20 118','#8a7352',2)+L('M56 22L46 12','#8a7352',2))+E(60,82,4.6,30,'#a88f68')+band(60,82,4.6,30,[70,80,90,100],'#7a6242',2.4)+E(60,46,9,12,'#8f774f')+E(60,28,8,8,'#7a6242')+M(eye(55,27,3.6)),
+horsefly:fl('#8f7a5a','#4a3c2a','#6b5c48','#2fa88a',[70,80,90,98],{rx:19,ry:27,w:'#cfc7b4'}),
+fruitfly:fl('#e0b06a','#7a4f24','#d99a52','#e0301e',[74,83,92],{rx:14,ry:20,w:'#e6f0f2',l:'#a8743a',bw:3}),
+// 물에 사는 곤충
+giantbug:M(L('M44 40L22 32L22 12L38 6','#6b5230',9)+L('M42 66L20 72L10 64M44 82L22 96L14 112','#6b5230',5))+P('M60 24C84 34 90 80 60 114C30 80 36 34 60 24Z','#9c7a48')+P('M60 24C84 34 90 80 60 114C76 80 74 44 60 24Z','#7d5f34')+P('M42 44Q60 34 78 44L60 70Z','#b8965e')+L('M46 58L68 92M74 58L58 78','#5a4322',2.4)+E(60,28,12,8,'#5a4322')+M(eye(53,26,4)),
+eggbug:M(L('M42 46L24 38L24 24','#8a6a34',5)+L('M40 66L22 70L14 62M42 82L24 96L16 108','#8a6a34',4))+E(60,68,29,40,'#b58f50')+P('M60 28A29 40 0 0 1 60 108A44 54 0 0 0 60 28','#96713a')+seg(4,r=>seg(5,i=>E(42+i*9,62+r*11,5,6.5,r%2?'#f3e6c4':'#fdf5dc')+E(42+i*9,59+r*11,1.6,1.6,'#a89468')))+E(60,34,17,8,'#a37d42')+M(eye(50,31,4.4)),
+waterstick:M(L('M58 34L40 26L34 6L44 2','#7a5a30',4)+L('M57 56L30 50L14 62M57 64L32 78L20 104','#7a5a30',2.6))+E(60,62,5.5,34,'#a37a44')+L('M60 40V92','#7a5a30',2)+E(60,24,7,6,'#8a673a')+M(eye(54,22,3.6))+L('M59 94L57 118M61 94L63 118','#7a5a30',2.2),
+backsw:E(60,64,56,44,'#c9ebf6')+M(L('M46 62L20 50L4 62','#5a6b3a',5)+L('M14 54l-3-8M9 58l-6-5M18 52l0-8','#5a6b3a',2)+L('M48 46L34 34M48 78L36 92','#5a6b3a',3))+E(60,66,16,36,'#e9e3c2')+P('M60 30A16 36 0 0 1 60 102A26 44 0 0 0 60 30','#cfc596')+L('M60 50V98M50 62L60 70L70 62','#8f8a5a',2.4)+E(60,34,14,8,'#a9c26a')+M(E(50,30,6,6,'#c0362a')+E(48,28,2,2,'#fff')),
+whirl:`<g fill="none" stroke="#8fd0e4" stroke-width="3"><ellipse cx="60" cy="68" rx="54" ry="46"/><ellipse cx="60" cy="68" rx="42" ry="36"/></g>`+M(L('M42 60L30 54M42 78L28 84M46 90L36 100','#5a4a24',4))+E(60,68,23,32,'#26303c')+P('M60 36A23 32 0 0 1 60 100A36 44 0 0 0 60 36','#171e27')+E(49,60,4,12,'#a8c0d8',10)+L('M60 48V99','#0e131a',2)+E(60,40,15,8,'#33404f')+M(eye(51,37,4.2)),
+mayfly:M(P('M57 44C44 24 26 10 12 10C12 32 32 54 57 56Z','#e6eee0')+L('M54 46L18 14M54 50L18 28M40 28L32 38','#a3b098',1.4)+P('M57 54C46 54 36 60 36 68C46 72 56 66 58 60Z','#eef4ea')+L('M55 38L46 22','#8a7a3a',2.4)+L('M59 92C54 104 44 112 34 118','#8a7a3a',2))+L('M60 92V118','#8a7a3a',2)+E(60,72,5,24,'#d9c060')+band(60,72,5,24,[66,74,82,90],'#8a7430',2.4)+E(60,46,9,12,'#c4a844')+E(60,31,9,7,'#a88c30')+M(eye(53,30,4.4)),
+ruri:bt({c:'#6fb4dc',d:'#4f94c0',l:'#3a7ba6',rx:20,ry:34,cy:74,px:.72,p:'#7fc0e4',h:'#4f94c0',an:lhA,mid:'#2f6488',j:M('')&&L('M31 18v5M15 31l4 2M9 46l5 0M9 62l5 -1','#15242e',6),x:band(60,74,20,34,[62,80],'#15242e',9)+dots([[60,42,4],[51,98,2.6],[69,98,2.6]],'#15242e')}),
+jjang:rc('ant',{'#8a3a1e':'#2a2426','#74301a':'#1d181a','#5b2413':'#1d181a','#ad5733':'#6a5c60'})+E(60,28,21,18,'#2a2426')+E(52,20,6,4,'#6a5c60',-20)+eye(50,28,4.6)+eye(70,28,4.6)+E(60,8,11,7,'#e8c25a',-15)+L('M52 10Q60 6 68 5','#b08a2c',2)+L('M53 14L55 9M67 14L65 9','#1d181a',3),
+scaven:bt({c:'#22272c',d:'#121619',l:'#3a2a1c',rx:29,ry:39,cy:68,p:'#1a1f23',px:.85,x:M(L('M42 52Q40 76 50 98M51 48Q50 76 56 102','#454e56',1.6)),an:'M53 22L42 18'})
+});
+const more=`나비·나방
+cabbage,배추흰나비,cabbage white butterfly|yellowb,노랑나비,clouded yellow butterfly|peacocks,제비나비,Chinese peacock butterfly|alpine,산제비나비,alpine black swallowtail|oldsw,산호랑나비,old world swallowtail|longtail,긴꼬리제비나비,long tail spangle|dragonsw,꼬리명주나비,dragon swallowtail|apollo,모시나비,Apollo butterfly|bluebottle,청띠제비나비,common bluebottle butterfly|comma,네발나비,Asian comma butterfly|admiral,큰멋쟁이나비,Indian red admiral|painted,작은멋쟁이나비,painted lady|emperor,왕오색나비,great purple emperor|peacock,공작나비,peacock butterfly|fritil,암끝검은표범나비,Indian fritillary|grassblue,남방부전나비,pale grass blue|copper,작은주홍부전나비,small copper|bushbrown,부처나비,bush brown butterfly|skipper,줄점팔랑나비,rice skipper|chestnut,왕나비,chestnut tiger|yellowtip,갈구리나비,yellow tip butterfly|glider,애기세줄나비,common glider|beak,뿔나비,beak butterfly|silkmoth,누에나방,silk moth|silkworm,누에,silkworm|hawkmoth,박각시,hawk moth|humming,꼬리박각시,hummingbird hawk moth|luna,긴꼬리산누에나방,moon moth|cynthia,가중나무고치나방,Cynthia moth|spongy,매미나방,spongy moth|inchworm,자벌레,inchworm|pinecat,송충이,pine caterpillar|bagworm,도롱이벌레,bagworm
+딱정벌레
+seven,칠성무당벌레,seven spot ladybug|ladyb28,이십팔점박이무당벌레,twenty-eight spotted ladybug|yellowlb,노랑무당벌레,yellow ladybug|flatstag,넓적사슴벌레,flat stag beetle|sawstag,톱사슴벌레,saw stag beetle|giantstag,왕사슴벌레,giant stag beetle|relict,장수하늘소,relict longhorn beetle|citrus,알락하늘소,citrus longhorn beetle|mulberry,뽕나무하늘소,mulberry longhorn beetle|oaklong,참나무하늘소,oak longhorn beetle|tigerlong,호랑하늘소,tiger longhorn beetle|chafer,꽃무지,flower chafer|whitespot,점박이꽃무지,white-spotted flower chafer|antler,사슴풍뎅이,antler beetle|horndung,뿔소똥구리,horned dung beetle|cockchafer,왕풍뎅이,cockchafer|tigerb,길앞잡이,tiger beetle|groundb,홍단딱정벌레,ground beetle|bombard,폭탄먼지벌레,bombardier beetle|burying,송장벌레,burying beetle|click,방아벌레,click beetle|leafroll,거위벌레,leaf-rolling weevil|tortoise,남생이잎벌레,tortoise beetle|leafb,잎벌레,leaf beetle|firebeetle,홍날개,fire-colored beetle|blister,가뢰,blister beetle|darkling,거저리,darkling beetle|rove,반날개,rove beetle|riceweevil,쌀바구미,rice weevil|soldier,병대벌레,soldier beetle|grub,굼벵이,white grub|ruri,루리하늘소,Rosalia longhorn beetle
+풀벌레
+longhead,방아깨비,longheaded grasshopper|ricehop,벼메뚜기,rice grasshopper|locust,풀무치,migratory locust|bandwing,콩중이,band-winged grasshopper|bushcr,여치,bush cricket|katydid,베짱이,katydid|bellcr,방울벌레,bell cricket|fieldcr,왕귀뚜라미,field cricket|camelcr,꼽등이,camel cricket|smallmantis,좀사마귀,small brown mantis|bigmantis,왕사마귀,giant mantis|roach,바퀴벌레,cockroach|termite,흰개미,termite|pygmy,모메뚜기,pygmy grasshopper|treecr,긴꼬리,tree cricket|antlion,명주잠자리,antlion|lacewing,풀잠자리,lacewing
+잠자리
+reddf,고추잠자리,scarlet dragonfly|wander,된장잠자리,wandering glider|skimmer,밀잠자리,white-tailed skimmer|emperordf,왕잠자리,emperor dragonfly|goldring,장수잠자리,golden-ringed dragonfly|butterdf,나비잠자리,butterfly dragonfly|demois,물잠자리,demoiselle|blackdam,검은물잠자리,black damselfly|damsel,실잠자리,damselfly|pied,노란허리잠자리,pied skimmer
+매미·노린재
+mingming,참매미,mingming cicada|blackcic,말매미,black cicada|kaempfer,털매미,Kaempfer cicada|lantern,꽃매미,spotted lanternfly|aphid,진딧물,aphid|leafhop,매미충,leafhopper|frogh,거품벌레,froghopper|plantho,선녀벌레,planthopper|jewelbug,광대노린재,jewel bug|heartbug,에사키뿔노린재,shield bug|leaffoot,허리노린재,leaf-footed bug|assassin,침노린재,assassin bug
+벌·개미·파리
+bumble,호박벌,bumblebee|gianthor,장수말벌,giant hornet|paperw,쌍살벌,paper wasp|threadw,나나니,thread-waisted wasp|ichneu,맵시벌,ichneumon wasp|queenant,여왕개미,queen ant|jjang,짱구개미,harvester ant|hover,꽃등에,hoverfly|robber,파리매,robber fly|crane,각다귀,crane fly|horsefly,등에,horsefly|fruitfly,초파리,fruit fly
+물에 사는 곤충
+giantbug,물장군,giant water bug|eggbug,물자라,egg-carrying water bug|waterstick,게아재비,water stick insect|backsw,송장헤엄치게,backswimmer|whirl,물맴이,whirligig beetle|mayfly,하루살이,mayfly|scaven,물땡땡이,water scavenger beetle`.split('\n');
+const oldCat={'나비·나방':'butterfly swallowtail moth caterpillar','딱정벌레':'ladybug rhino stag firefly beetle longhorn dung jewel weevil','풀벌레':'grasshopper mantis cricket stick mole earwig','잠자리':'dragonfly','매미·노린재':'cicada stink','벌·개미·파리':'bee ant fly mosquito hornet','물에 사는 곤충':'diving strider scorpion'};
+const cats=['전체',...Object.keys(oldCat),'절지류','작은 동물'];
+const svg=k=>`<svg viewBox="0 0 120 120" aria-hidden="true">${art[k]}</svg>`;
+const bugs=[['butterfly','나비','butterfly'],['bee','꿀벌','honeybee'],['ladybug','무당벌레','ladybug'],['ant','개미','ant'],['dragonfly','잠자리','dragonfly'],['cicada','매미','cicada'],['grasshopper','메뚜기','grasshopper'],['mantis','사마귀','praying mantis'],['rhino','장수풍뎅이','rhinoceros beetle'],['stag','사슴벌레','stag beetle'],['firefly','반딧불이','firefly'],['caterpillar','애벌레','caterpillar'],
+['swallowtail','호랑나비','swallowtail butterfly'],['moth','나방','moth'],['cricket','귀뚜라미','cricket'],['beetle','풍뎅이','scarab beetle'],['longhorn','하늘소','longhorn beetle'],['strider','소금쟁이','water strider'],['diving','물방개','diving beetle'],['fly','파리','fly'],['mosquito','모기','mosquito'],['hornet','말벌','hornet'],['stick','대벌레','stick insect'],['stink','노린재','stink bug'],['dung','쇠똥구리','dung beetle'],['jewel','비단벌레','jewel beetle'],['mole','땅강아지','mole cricket'],['earwig','집게벌레','earwig'],['weevil','바구미','weevil'],['scorpion','장구애비','water scorpion']];
+for(const b of bugs)b[3]=Object.keys(oldCat).find(c=>oldCat[c].split(' ').includes(b[0]));
+for(let i=0;i<more.length;i+=2)for(const t of more[i+1].split('|'))bugs.push([...t.split(','),more[i]]);
+// 긴 이름은 알맞은 곳에서 줄바꿈
+const wrap=n=>n.length<6?n:n.replace(/(무당벌레|사슴벌레|잠자리|부전나비|표범나비|제비나비|멋쟁이나비|산누에나방|고치나방|노린재|꽃무지|풍뎅이|헤엄치게|먼지벌레|딱정벌레|하늘소|잎벌레|나비)$/,'<wbr>$1');
+const anis=[['spider','거미','spider'],['centipede','지네','centipede'],['scorp','전갈','scorpion'],['snail','달팽이','snail'],['worm','지렁이','earthworm'],['pillbug','공벌레','pill bug'],['millipede','노래기','millipede'],['crab','게','crab'],['crayfish','가재','crayfish'],['frog','개구리','frog'],['tadpole','올챙이','tadpole'],['lizard','도마뱀','lizard']];
+for(const a of anis)bugs.push([...a,'snail worm frog tadpole lizard'.split(' ').includes(a[0])?'작은 동물':'절지류']);
+const CH=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],JO=[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ'];
+const JN=Object.fromEntries('기역 니은 디귿 리을 미음 비읍 시옷 이응 지읒 치읓 키읔 티읕 피읖 히읗 쌍기역 쌍디귿 쌍비읍 쌍시옷 쌍지읒'.split(' ').map((n,i)=>[JO[i],n]));
+const first=w=>CH[(w.charCodeAt(0)-0xAC00)/588|0];
+const reps='개미 나비 달팽이 루리하늘소 무당벌레 반딧불이 사마귀 애벌레 잠자리 참매미 콩중이 톱사슴벌레 풍뎅이 하늘소 꿀벌 땅강아지 뿔나비 쌍살벌 짱구개미'.split(' ').map(w=>bugs.findIndex(b=>b[1]==w));
+const byLet=l=>l=='대표'?reps:bugs.map((b,i)=>i).filter(i=>first(bugs[i][1])==l);
+const VO=[...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'],FI=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const VW='ㅏ 나비,ㅑ 야구,ㅓ 거미,ㅕ 여치,ㅗ 모기,ㅛ 요리,ㅜ 누에,ㅠ 우유,ㅡ 그네,ㅣ 지네,ㅐ 매미,ㅔ 게,ㅒ 얘기,ㅖ 시계,ㅘ 과자,ㅙ 돼지,ㅚ 된장잠자리,ㅝ 원숭이,ㅞ 스웨터,ㅟ 귀뚜라미,ㅢ 의자'.split(',').map(x=>{const[v,w]=x.split(' ');return{v,w,s:syl('ㅇ',v,''),b:bugs.find(b=>b[1]==w)}});
+function syl(c,v,f){return String.fromCharCode(0xAC00+(CH.indexOf(c)*21+VO.indexOf(v))*28+FI.indexOf(f))}
+const vowOf=ch=>VO[((ch.charCodeAt(0)-0xAC00)%588)/28|0];
+const ROUND=[1,2,3,4,5,6,7,8,9].map(i=>i*100).concat([1,2,3,4,5,6,7,8,9].map(i=>i*1000));
+const TABS={num:'num',big:'num',bug:'bug',jamo:'han',vow:'han',mix:'han'};
+const SUB={num:[['num','숫자판'],['big','큰 수 만들기']],bug:[],han:[['jamo','자음'],['vow','모음'],['mix','글자 만들기']]};
+const sets={bug:bugs,jamo:bugs};
+// ---------- 숫자 읽기 ----------
+const D=['','일','이','삼','사','오','육','칠','팔','구'],N1=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'],N10=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];
+const E1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),E10='x x twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const sino=n=>{if(!n)return'영';if(n>999){const k=n/1000|0;return(k>1?D[k]:'')+'천'+(n%1000?sino(n%1000):'')}const h=n/100|0,r=n%100;return(h?(h>1?D[h]:'')+'백':'')+(r>19?D[r/10|0]:'')+(r>9?'십':'')+D[r%10]};
+const nat=n=>{if(n==1000)return'천';const h=n/100|0,r=n%100;return(h?(h>1?D[h]:'')+'백':'')+N10[r/10|0]+N1[r%10]};
+const eng=n=>{if(!n)return'zero';if(n>999)return E1[n/1000|0]+' thousand'+(n%1000?' '+eng(n%1000):'');const h=n/100|0,r=n%100,t=!r?'':r<20?E1[r]:E10[r/10|0]+(r%10?'-'+E1[r%10]:'');return(h?E1[h]+' hundred'+(r?' ':''):'')+t};
+const hue=['#d9301f','#c4550a','#8a6a00','#3d7d1c','#0d7a5f','#0b7391','#2360c4','#6a48c0','#a8359b','#c22a5e'];
+// ---------- 상태 ----------
+const st={mode:'both',tab:'num',kind:'sino',slow:false,num:1,bug:0,cat:'전체',cont:false,twice:true,jamo:reps[0],let:'대표',vow:0,mix:0,v:'ㅏ',f:'',big:1234,han:'jamo',word:'홍길동',pos:0,names:[]};
+try{const s=JSON.parse(localStorage.getItem('soundboard')||'{}');for(const k in st)if(typeof s[k]===typeof st[k])st[k]=s[k]}catch(e){}
+for(const k in sets)if(!sets[k][st[k]])st[k]=0;if(!cats.includes(st.cat))st.cat='전체';if(!TABS[st.tab])st.tab='bug';if(TABS[st.han]!='han')st.han='jamo';if(!VW[st.vow])st.vow=0;if(!JO[st.mix])st.mix=0;if(!VO.includes(st.v))st.v='ㅏ';if(!FI.includes(st.f))st.f='';if(!(st.big>=0&&st.big<=9999))st.big=1234;if(st.let!='대표'&&!JN[st.let])st.let='대표';if(!(st.num>=1&&st.num<=1000))st.num=1;
+let page=(st.num-1)/100|0;
+const save=()=>{try{localStorage.setItem('soundboard',JSON.stringify(st))}catch(e){}};
+if(!/^[가-힣]{1,5}$/.test(st.word))st.word='홍길동';if(!st.word[st.pos])st.pos=0;st.names=Array.isArray(st.names)?st.names.filter(n=>/^[가-힣]{1,5}$/.test(n)).slice(0,12):[];
+// 이름의 한 칸을 골라 자음·모음·받침으로 나눈다
+const pickSlot=i=>{const n=st.word.charCodeAt(i)-0xAC00;st.pos=i;st.mix=JO.indexOf(CH[n/588|0]);st.v=VO[(n%588)/28|0];st.f=FI[n%28]};
+pickSlot(st.pos);
+const now=()=>{
+  if(st.tab=='num')return{ko:st.kind=='nat'?nat(st.num):sino(st.num),en:eng(st.num)};
+  if(st.tab=='big')return{ko:sino(st.big),en:eng(st.big)};
+  if(st.tab=='vow'){const o=VW[st.vow];return{ko:o.s,say:o.s+', '+o.w,vow:o}}
+  if(st.tab=='mix'){const c=JO[st.mix],w=syl(c,st.v,st.f);st.word=st.word.slice(0,st.pos)+w+st.word.slice(st.pos+1);return{ko:st.word,say:w,mix:w,c,full:[JN[c],syl('ㅇ',st.v,''),...(st.f?[JN[st.f]+' 받침']:[]),w].join(', ')}}
+  const b=sets[st.tab][st[st.tab]],t={ko:b[1],en:b[2]};
+  if(st.tab=='jamo'){t.let=first(b[1]);t.say=JN[t.let]+', '+b[1]}
+  return t};
+const having=w=>bugs.map((b,i)=>i).filter(i=>bugs[i][1].includes(w));
+let once=null; // 화면과 다른 말을 한 번만 읽을 때
+// ---------- 소리 ----------
+const S=window.speechSynthesis;let voices=[],keep=[],timer,run=0;
+const load=()=>{voices=S?S.getVoices():[]};load();if(S)S.onvoiceschanged=load;
+const pick=l=>{const v=voices.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));return v.find(v=>v.localService&&/ko-kr|en-us/i.test(v.lang.replace('_','-')))||v.find(v=>/ko-kr|en-us/i.test(v.lang.replace('_','-')))||v[0]};
+const note=t=>{for(const m of['msg','cmsg']){$(m).textContent=t;$(m).hidden=!t}};
+const lit=l=>{for(const k of['ko','en'])$(k).classList.toggle('on',k==l)};
+const FAIL='소리가 안 나오면 이 페이지를 크롬이나 사파리에서 열고, 휴대폰 미디어 음량을 확인해 주세요.';
+// 한 글자짜리 말은 폰이 소리를 켜는 사이 잘리기 쉬워서 첫 글자를 한 번 더 읽는다
+const twice=w=>st.twice?w.replace(/^([가-힣])(?=$|,)/,'$1, $1'):w;
+let after;
+function speak(langs,done){
+  if(!S||!window.SpeechSynthesisUtterance){note(FAIL);stop();return}
+  const id=++run,t=once||now();once=null;clearTimeout(timer);clearTimeout(after);lit('');
+  const busy=S.speaking||S.pending;
+  if(busy)S.cancel();
+  if(S.paused)S.resume();
+  const say=i=>{ // 한 언어가 완전히 끝난 뒤에 다음 언어를 시작한다
+    if(id!=run)return;
+    const l=langs[i],u=new SpeechSynthesisUtterance(l=='ko'?(t.raw?t.ko:twice(t.say||t.ko))+'.':t[l]),v=pick(l);let t0=Date.now(),over=false;
+    keep=[u];u.lang=l=='ko'?'ko-KR':'en-US';if(v)u.voice=v;u.rate=st.slow?.55:l=='ko'?.8:.85;u.pitch=1;
+    u.onstart=()=>{if(id==run){t0=Date.now();clearTimeout(timer);note('');lit(l)}};
+    u.onend=()=>{if(id!=run||over)return;over=true;
+      after=setTimeout(()=>{if(id!=run)return;if(i<langs.length-1)say(i+1);else{lit('');if(done)done()}},Math.max(300,900-(Date.now()-t0)))};
+    u.onerror=e=>{if(id==run&&!/interrupted|canceled/.test(e.error)){clearTimeout(timer);lit('');note(FAIL);stop()}};
+    S.speak(u);clearTimeout(timer);
+    timer=setTimeout(()=>{if(id==run&&!over){note(FAIL);stop()}},4000);
+  };
+  if(busy)after=setTimeout(()=>say(0),180);else say(0); // 멈춘 직후 바로 말하면 앞이 잘린다
+}
+const byMode=done=>speak(!(once||now()).en?['ko']:st.mode=='both'?['ko','en']:[st.mode],done);
+// ---------- 순서대로 읽기 ----------
+let on=false,step=0,wait,watch,lock;
+const lo=()=>page*100+1,hi=()=>page*100+100;
+const from=()=>st.num>=lo()&&st.num<hi()?st.num:lo();
+function label(){$('go').classList.toggle('on',on);$('go').lastElementChild.textContent=on?'멈추기':`${from()}~${st.cont?1000:hi()} 읽기`}
+function stop(){on=false;step++;clearTimeout(wait);clearInterval(watch);try{lock&&lock.release()}catch(e){}lock=null;label()}
+const hush=()=>{stop();run++;clearTimeout(timer);if(S)S.cancel();lit('')};
+function read(n){
+  const id=++step;clearInterval(watch);st.num=n;show(true);
+  const b=document.querySelector('#grid .cur'),m=document.querySelector('main');
+  if(b)m.scrollTo({top:m.scrollTop+b.getBoundingClientRect().top-m.getBoundingClientRect().top-m.clientHeight/2+b.offsetHeight/2,behavior:'smooth'});
+  const next=()=>{if(!on||id!=step)return;step++;clearInterval(watch);
+    if(n<hi())wait=setTimeout(()=>read(n+1),150);
+    else if(st.cont&&page<9){page++;draw();wait=setTimeout(()=>read(n+1),900)}
+    else stop()};
+  byMode(next);
+  let quiet=0;watch=setInterval(()=>{quiet=S&&!S.speaking&&!S.pending?quiet+1:0;if(quiet>7)next()},400); // 끝 신호를 안 주는 폰 대비
+}
+function start(n){hush();on=true;label();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{on?lock=l:l.release()},()=>{})}catch(e){}read(n)}
+// ---------- 화면 ----------
+const badge=l=>`<b class="bd" style="font-weight:400">${l}</b>`;
+const numHTML=(n,k)=>`<span style="color:${hue[(Math.max(n-1,0)/10|0)%10]}${n>99?`;font-size:${n>999?k[1]:k[0]}em`:''}">${n}</span>`;
+function show(pop){
+  const t=now(),p=$('pic'),n=st[st.tab];
+  p.innerHTML=TABS[st.tab]=='num'?numHTML(n,[.7,.54]):t.vow?`<span style="color:#8a6a00;position:relative${t.vow.b?';top:-.16em;left:-.1em':''}">${t.vow.v}</span>`+(t.vow.b?`<span class="vs">${svg(t.vow.b[0])}</span>`:''):t.mix?`<span style="color:#17321f">${t.mix}</span>`:(t.let?badge(t.let):'')+svg(bugs[n][0]);
+  $('ko').lastElementChild.innerHTML=t.vow?t.ko+', '+t.vow.w:wrap(t.ko);
+  $('en').hidden=!t.en;$('en').lastElementChild.textContent=t.en||'';
+  $('hint').hidden=!t.mix;if(t.mix)$('hint').innerHTML=`<b><span class="c1">${t.c}</span> + <span class="c2">${st.v}</span>${st.f?` + <span class="c3">${st.f}</span>`:''}</b>`;
+  p.classList.remove('pop');if(pop){void p.offsetWidth;p.classList.add('pop')}
+  if(st.tab!='mix')for(const b of $('grid').children)b.classList.toggle('cur',+b.dataset.i==n);
+  label();save();
+}
+const tile=i=>`<button class="b" data-i="${i}">${st.tab=='jamo'?`<span class="bd">${first(bugs[i][1])}</span>`:''}${svg(bugs[i][0])}${wrap(bugs[i][1])}</button>`;
+const keys=(cls,title,list,cur,name)=>`<h2>${title}</h2><div class="keys row ${cls}">${list.map(k=>`<button data-k="${name}" data-x="${k}" aria-pressed="${k==cur}"${k?'':' style="font-size:16px"'}>${k||'없음'}</button>`).join('')}</div>`;
+function lab(){
+  if(st.tab=='mix'){const w=now().mix,h=having(w);
+    return`<div class="slots">${[...st.word].map((ch,i)=>`<button data-k="slot" data-x="${i}" aria-pressed="${i==st.pos}">${ch}</button>`).join('')}</div>
+    <div class="acts two"><button data-k="all" data-x="0">이어서 읽기</button><button data-k="trace" data-x="0">따라 쓰기</button></div><div class="acts"><button data-k="add" data-x="0"${st.word.length>4?' disabled':''}>칸 더하기</button><button data-k="del" data-x="0"${st.word.length<2?' disabled':''}>칸 빼기</button><button data-k="keep" data-x="0">${st.names.includes(st.word)?'저장 빼기':'이름 저장'}</button></div>${st.names.length?`<h2>저장한 이름</h2><div class="names">${st.names.map(n=>`<button data-k="name" data-x="${n}" aria-pressed="${n==st.word}">${n}</button>`).join('')}</div>`:''}`+keys('kc','자음을 골라요',JO,JO[st.mix],'c')+keys('kv','모음을 골라요',VW.map(o=>o.v),st.v,'v')+keys('kf','받침을 골라요',['',...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㅆ'],st.f,'f')+`<h2>이름을 바로 적어도 돼요</h2><div class="nm"><input id="nm" maxlength="5" autocomplete="off" placeholder="다섯 글자까지" aria-label="이름 적기"><button data-k="type" data-x="0">만들기</button></div><p class="tip" id="nmsg" role="status" hidden></p>`+(h.length?`<h2>“${w}” 글자가 들어간 이름</h2>`:'')}
+  if(st.tab=='big'){const n=st.big,P4=[[1000,'천'],[100,'백'],[10,'십'],[1,'일']];
+    return`<div class="places">${P4.map(([v,k],i)=>`<div class="p${3-i}"><button data-k="up" data-x="${v}" aria-label="${v} 더하기">+</button><b>${(n/v|0)%10}</b>${k}<button data-k="up" data-x="-${v}" aria-label="${v} 빼기">−</button></div>`).join('')}</div>`+
+    P4.map(([v],i)=>{const d=(n/v|0)%10;return d?`<button class="part" data-k="part" data-x="${d*v}"><span>${d*v}<small>${sino(d*v)}</small></span><span class="bk">${`<i class="q${3-i}"></i>`.repeat(d)}</span></button>`:''}).join('')+
+    `<p class="tip">1이 10개면 10, 10이 10개면 100, 100이 10개면 1000이에요.</p><h2>바로 가기</h2><div class="keys" style="grid-template-columns:repeat(auto-fill,minmax(66px,1fr))">${ROUND.map(v=>`<button data-k="set" data-x="${v}" style="font-size:19px">${v}</button>`).join('')}</div>`}
+  return''}
+function draw(){
+  const g=TABS[st.tab];
+  for(const k of['mode','kind'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v==st[k]);
+  $('room').textContent={num:'숫자',bug:'곤충',han:'한글'}[g];
+  $('sub').hidden=!SUB[g].length;$('sub').innerHTML=SUB[g].map(([v,n])=>`<button data-v="${v}" aria-pressed="${v==st.tab}">${n}</button>`).join('');
+  $('play').hidden=$('range').hidden=$('krow').hidden=$('cont').hidden=st.tab!='num';$('cont').setAttribute('aria-pressed',st.cont);
+  $('slow').setAttribute('aria-pressed',st.slow);$('twice').setAttribute('aria-pressed',st.twice);
+  for(const b of $('range').children)b.setAttribute('aria-pressed',+b.dataset.p==page);
+  $('cat').hidden=st.tab!='bug';for(const b of $('cat').children)b.setAttribute('aria-pressed',b.dataset.c==st.cat);
+  $('let').hidden=st.tab!='jamo';for(const b of $('let').children)b.setAttribute('aria-pressed',b.dataset.l==st.let);
+  const xs=[...$('lab').querySelectorAll('.row')].map(e=>e.scrollLeft);
+  $('lab').innerHTML=lab();$('lab').querySelectorAll('.row').forEach((e,i)=>{e.scrollLeft=xs[i]||0});
+  $('grid').className=st.tab=='num'||st.tab=='vow'?'':'bugs';
+  $('grid').innerHTML=st.tab=='num'?Array.from({length:100},(_,i)=>{const n=page*100+i+1;return`<button class="n" data-i="${n}" style="background:${hue[i/10|0]}${n>999?';font-size:22px':''}">${n}</button>`}).join('')
+    :st.tab=='big'?'':st.tab=='vow'?VW.map((o,i)=>`<button class="v" data-i="${i}"><b>${o.v}</b>${o.s}</button>`).join('')
+    :(st.tab=='mix'?having(now().mix):st.tab=='jamo'?byLet(st.let):bugs.map((b,i)=>i).filter(i=>st.cat=='전체'||bugs[i][3]==st.cat)).map(tile).join('');
+  show();
+}
+$('lab').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();const{k,x}=b.dataset;
+  if(k=='part'){once={ko:sino(+x),en:eng(+x)};byMode();return}
+  if(k=='all'){now();once={ko:st.word.length>1?[...st.word].join(', ')+', '+st.word:st.word,raw:st.word.length>1};byMode();return}
+  if(k=='type'){typed();return}
+  if(k=='trace'){openTrace();return}
+  if(k=='name'){st.word=x;pickSlot(0);draw();aim();once={ko:x};byMode();return}
+  if(k=='keep'){now();const at=st.names.indexOf(st.word);if(at<0){if(st.names.length>11)st.names.shift();st.names.push(st.word)}else st.names.splice(at,1);draw();return}
+  if(k=='slot')pickSlot(+x);
+  else if(k=='add'){if(st.word.length<5){st.word+='가';pickSlot(st.word.length-1)}}
+  else if(k=='del'){if(st.word.length>1){st.word=st.word.slice(0,-1);pickSlot(Math.min(st.pos,st.word.length-1))}}
+  else if(k=='c')st.mix=JO.indexOf(x);else if(k=='v')st.v=x;else if(k=='f')st.f=x;
+  else if(k=='set')st.big=+x;else if(st.big+ +x>=0&&st.big+ +x<=9999)st.big+=+x;
+  draw();if(/slot|add|del/.test(k))aim();show(true);byMode();
+  const a=$('lab').querySelector(`[data-k="${k}"][data-x="${x}"]`);if(a)a.focus({preventScroll:true})};
+// 고른 자음·모음·받침이 보이도록 줄을 밀어 준다
+const aim=()=>$('lab').querySelectorAll('.row').forEach(w=>{const b=w.querySelector('[aria-pressed=true]');w.scrollLeft=b?b.offsetLeft-w.offsetLeft-w.clientWidth/2+25:0});
+function typed(){const w=$('nm').value.normalize('NFC').replace(/\s/g,'');
+  if(!/^[가-힣]{1,5}$/.test(w)){$('nmsg').textContent='한글로 다섯 글자까지 적어 주세요. 예: 홍길동';$('nmsg').hidden=false;return}
+  hush();st.word=w;pickSlot(0);draw();aim();document.querySelector('main').scrollTop=0;once={ko:w};byMode()}
+$('lab').addEventListener('keydown',e=>{if(e.target.id=='nm'&&e.key=='Enter'&&!e.isComposing){e.preventDefault();typed()}});
+$('sub').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();st.tab=b.dataset.v;if(TABS[st.tab]=='han')st.han=st.tab;draw();aim();document.querySelector('main').scrollTop=0};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(st.tab=='mix'){hush();const w=bugs[b.dataset.i];once={ko:w[1],en:w[2]};byMode();return}stop();st[st.tab]=+b.dataset.i;show(true);byMode()};
+for(const [id,k] of[['mode','mode'],['kind','kind']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;st[k]=k=='tab'&&b.dataset.v=='han'?st.han:b.dataset.v;hush();draw();if(k=='tab')document.querySelector('main').scrollTop=0};
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();page=+b.dataset.p;draw();b.scrollIntoView({inline:'center',block:'nearest'})};
+$('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.c;draw();b.scrollIntoView({inline:'center',block:'nearest'})};
+$('let').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();st.let=b.dataset.l;st.jamo=byLet(st.let)[0];draw();b.scrollIntoView({inline:'center',block:'nearest'})};
+$('twice').onclick=()=>{st.twice=!st.twice;draw()};
+$('slow').onclick=()=>{st.slow=!st.slow;draw()};
+$('go').onclick=()=>on?hush():start(from());
+$('first').onclick=()=>start(lo());
+$('cont').onclick=()=>{st.cont=!st.cont;draw()};
+const full=()=>{const t=now();if(t.full)once={ko:t.full}};
+$('pic').onclick=()=>{stop();show(true);full();byMode()};
+$('ko').onclick=()=>{stop();const t=now();if(t.mix)once={ko:t.ko};else full();speak(['ko'])};$('en').onclick=()=>{stop();speak(['en'])};
+// ---------- 따라 쓰기 ----------
+let ti=0,pen=null;const ink=$('ink'),cx=ink.getContext('2d');
+const wipe=()=>{const k=Math.min(devicePixelRatio||1,2),w=ink.clientWidth,h=ink.clientHeight;ink.width=w*k;ink.height=h*k;cx.scale(k,k);cx.lineCap=cx.lineJoin='round';cx.strokeStyle='#d9301f';cx.lineWidth=Math.max(12,Math.min(w,h)*.05)};
+const traceAt=i=>{ti=i;$('tg').textContent=st.word[i];$('tw').innerHTML=[...st.word].map((c,j)=>j==i?`<b>${c}</b>`:c).join('');$('tprev').disabled=!i;$('tprev').style.opacity=i?1:.4;$('tnext').textContent=i<st.word.length-1?'다음':'처음부터';wipe()};
+const traceSay=()=>{hush();once={ko:st.word[ti]};byMode()};
+function openTrace(){now();$('trace').hidden=false;traceAt(st.pos);traceSay()}
+$('tx').onclick=()=>{hush();$('trace').hidden=true};
+$('tsay').onclick=traceSay;$('tclr').onclick=wipe;
+$('tprev').onclick=()=>{if(ti){traceAt(ti-1);traceSay()}};
+$('tnext').onclick=()=>{const end=ti==st.word.length-1;traceAt(end?0:ti+1);traceSay()};
+$('tguide').onclick=()=>{const on=$('tg').style.visibility=='hidden';$('tg').style.visibility=on?'':'hidden';$('tguide').textContent=on?'흐린 글자 끄기':'흐린 글자 켜기';$('tguide').setAttribute('aria-pressed',on)};
+const spot=e=>{const b=ink.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ink.onpointerdown=e=>{if(pen!==null)return;pen=e.pointerId;try{ink.setPointerCapture(pen)}catch(x){}const[a,b]=spot(e);cx.beginPath();cx.moveTo(a,b);cx.lineTo(a+.1,b);cx.stroke()};
+ink.onpointermove=e=>{if(e.pointerId!==pen)return;const[a,b]=spot(e);cx.lineTo(a,b);cx.stroke()};
+ink.onpointerup=ink.onpointercancel=e=>{if(e.pointerId===pen)pen=null};
+let tsize='';addEventListener('resize',()=>{const z=ink.clientWidth+'x'+ink.clientHeight;if(!$('trace').hidden&&z!=tsize)wipe();tsize=z});
+// ---------- 한글카드 ----------
+let deck=[],at=0,mix=false,hide=false;
+const face=()=>{const t=now(),n=st[st.tab],isNum=TABS[st.tab]=='num',word=t.vow?t.vow.w:t.ko,w=wrap(word),long=Math.max(...w.split('<wbr>').map(x=>x.length),2);
+  const size=(k,m)=>`min(${(k/long).toFixed(1)}vw,${Math.round(k*5/long)}px,${m}vh)`;
+  $('flip').classList.remove('back');
+  const lt=t.let||t.vow&&t.vow.v,pic=t.vow?t.vow.b&&svg(t.vow.b[0]):!isNum&&!t.mix&&svg(bugs[n][0]);
+  $('cp').innerHTML=isNum?numHTML(n,[.75,.6]):t.mix?`<span>${t.mix}</span>`:pic?(lt&&!hide?badge(lt):'')+pic:`<span style="color:#d9301f">${lt}</span>`;
+  $('cw').innerHTML=t.mix?`${t.c} + ${st.v}${st.f?' + '+st.f:''}`:t.let?w.replace(/^./,'<em>$&</em>'):t.vow?w.replace([...word].find(c=>vowOf(c)==lt),'<em>$&</em>'):w;
+  $('cw').style.fontSize=t.mix?'34px':size(70,9);$('cw').className=hide?'hide':'';
+  $('cb').innerHTML=t.mix?`<span class="bl">${t.mix}</span>`:lt?`<span class="bl">${lt}</span><span class="bn">${t.let?JN[lt]:t.vow.s}</span>${w}`:w;
+  $('cb').style.fontSize=lt||t.mix?size(58,8):size(78,22);
+  const more=t.let?byLet(lt).filter(i=>i!=n):t.mix?having(t.mix):null;
+  $('ce').className=more?'ws':'';$('ce').lang=more?'ko':'en';
+  $('ce').textContent=more?more.slice(0,5).map(i=>bugs[i][1]).join(', '):st.mode=='ko'?'':t.en||'';
+  $('ct').textContent=`${{num:lo()+'~'+hi(),big:'백과 천',jamo:st.let=='대표'?'자음':JN[st.let],vow:'모음',mix:'글자',bug:st.cat}[st.tab]} · ${at+1} / ${deck.length}`};
+function deal(){const c=st[st.tab];
+  deck=st.tab=='num'?Array.from({length:100},(_,i)=>lo()+i):st.tab=='big'?[...ROUND]:st.tab=='vow'?VW.map((o,i)=>i):st.tab=='mix'?JO.map((o,i)=>i):st.tab=='jamo'?[...byLet(st.let)]:bugs.map((b,i)=>i).filter(i=>st.cat=='전체'||bugs[i][3]==st.cat);
+  if(mix){for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}at=0}
+  else at=Math.max(0,deck.indexOf(c));
+  st[st.tab]=deck[at];show();face()}
+const go=d=>{at=(at+d+deck.length)%deck.length;st[st.tab]=deck[at];show();face();if(hide)hush();else byMode()};
+const flip=()=>{$('flip').classList.toggle('back');full();byMode()};
+let kept=null;
+const putBack=()=>{if(kept){st.word=kept[0];pickSlot(kept[1]);kept=null}};
+const shut=()=>{hush();putBack();draw();$('cards').hidden=true;$('open').focus()};
+$('open').onclick=()=>{hush();if(st.tab=='mix'){now();kept=[st.word,st.pos]}deal();$('cards').hidden=false;$('cnext').focus({preventScroll:true})};
+$('cx').onclick=shut;$('cprev').onclick=()=>go(-1);$('cnext').onclick=()=>go(1);$('csay').onclick=()=>byMode();
+$('chide').onclick=()=>{hide=!hide;$('chide').setAttribute('aria-pressed',hide);hush();face()};
+$('cmix').onclick=()=>{mix=!mix;$('cmix').setAttribute('aria-pressed',mix);hush();deal()};
+let x0=null,swiped=false;
+$('flip').onpointerdown=e=>{x0=e.clientX;swiped=false};
+$('flip').onpointerup=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>45){swiped=true;go(d<0?1:-1)}};
+$('flip').onpointercancel=()=>{x0=null};
+$('flip').onclick=()=>{if(swiped){swiped=false;return}flip()};
+const route=()=>{const h=location.hash.slice(1),room=['num','bug','han'].includes(h);
+  hush();note('');if(kept){putBack();draw()}$('cards').hidden=$('set').hidden=$('trace').hidden=true;
+  if(room&&TABS[st.tab]!=h){st.tab=h=='han'?st.han:h;draw()}
+  $('home').hidden=room;for(const e of['header','main','#sub','#play'])document.querySelector(e).inert=!room;
+  if(room){document.querySelector('main').scrollTop=0;aim()}};
+addEventListener('hashchange',route);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;st.tab=v=='han'?st.han:v;draw();if(location.hash=='#'+v)route();else location.hash=v};
+$('back').onclick=()=>{location.hash='home'};
+const closeSet=()=>{$('set').hidden=true;$('gear').focus()};
+$('gear').onclick=()=>{hush();$('set').hidden=false;$('ok').focus({preventScroll:true})};
+$('ok').onclick=closeSet;$('set').onclick=e=>{if(e.target==$('set'))closeSet()};
+addEventListener('keydown',e=>{if(e.key!='Escape')return;if(!$('set').hidden)closeSet();else if(!$('trace').hidden)$('tx').click()});
+addEventListener('keydown',e=>{if($('cards').hidden)return;if(e.key=='Escape')shut();else if(e.key=='ArrowRight')go(1);else if(e.key=='ArrowLeft')go(-1)});
+$('tb').innerHTML=svg('rhino')+svg('butterfly');
+$('cat').innerHTML=cats.map(c=>`<button data-c="${c}">${c} ${c=='전체'?bugs.length:bugs.filter(b=>b[3]==c).length}</button>`).join('');
+$('let').innerHTML=['대표',...JO].map(l=>`<button data-l="${l}" style="${l=='대표'?'':'font-size:21px'}">${l=='대표'?'ㄱ~ㅎ 대표':l}</button>`).join('');
+$('range').innerHTML=Array.from({length:10},(_,i)=>`<button data-p="${i}">${i*100+1}~${i*100+100}</button>`).join('');
+draw();
+if(location.hash&&location.hash!='#home')location.replace('#home');
+route();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
